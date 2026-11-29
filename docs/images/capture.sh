@@ -43,6 +43,7 @@ focus() { hyprctl eval "hl.dispatch(hl.dsp.focus({ workspace = \"$1\" }))" >/dev
 payload=""
 tmp=""
 target=""
+made_dir=""
 restore() {
   trap - EXIT
   # Leave a bar.json that keek wrote in the meantime alone.
@@ -50,6 +51,7 @@ restore() {
     rm -f "$bar"
   fi
   [[ -z $tmp ]] || rm -f "$tmp"
+  [[ -z $made_dir ]] || rmdir "$dir" 2>/dev/null || true
   [[ -z $target ]] || focus "$target" || true
 }
 trap restore EXIT
@@ -66,6 +68,7 @@ payload=$(jq --argjson ago '[140, 232, 181]' '
   .sessions |= (to_entries | map(.value + {opened_at: (now - $ago[.key] | floor | todate)}))
 ' "$fixture")
 
+[[ -d $dir ]] || made_dir=1
 mkdir -p "$dir"
 tmp=$(mktemp "$dir/.bar.XXXXXX")
 printf '%s\n' "$payload" >"$tmp"
