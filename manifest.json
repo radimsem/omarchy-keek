@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "radimsem.keek",
   "name": "keek",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": "Radim Semerak",
   "description": "Shows keek's Agent Sessions in the bar and switches to the keek workspace and back",
   "kinds": [
