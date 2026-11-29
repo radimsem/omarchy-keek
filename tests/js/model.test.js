@@ -180,6 +180,13 @@ test("a row shows its key only on keek, where keek's binds act", () => {
   assert.strictEqual(M.rowShowsKey(shown, 1, true), false)
 })
 
+test("a Lua function bind from Hyprland 0.57 counts like a __lua bind", () => {
+  const fn = "function: 0x5574c3aeb160"
+  assert.strictEqual(M.showsKey(M.bindsShown([bind({ keycode: 11, dispatcher: fn, arg: "393" })]), 2), true)
+  assert.strictEqual(M.bindsShown([bind({ key: "K", keycode: 0, modmask: 65, dispatcher: fn, arg: "399" })]).launch, true)
+  assert.strictEqual(M.showsKey(M.bindsShown([bind({ keycode: 10, dispatcher: "HL.Dispatcher(exec_cmd)" })]), 1), false)
+})
+
 test("unreadable binds show no shortcut", () => {
   const shown = M.bindsShown(M.parseJson("not json"))
   assert.strictEqual(shown.launch, false)
