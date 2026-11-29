@@ -318,7 +318,9 @@ PopupCard {
                   spacing: Style.space(4)
 
                   KeyCap { label: "Super" }
-                  KeyCap { label: "F" + row.modelData.n }
+                  KeyCap { label: "Ctrl" }
+                  KeyCap { label: "Alt" }
+                  KeyCap { label: String(row.modelData.n) }
                 }
               }
             }

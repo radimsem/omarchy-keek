@@ -3,7 +3,7 @@
 See your [keek](https://github.com/radimsem/keek) Agent Sessions from the Omarchy bar, and get to the one that needs you in one click.
 
 <p align="center">
-  <img src="docs/images/hero.png" width="820" alt="The Omarchy bar with the keek button in orange, reading Needs you, and below it the session list: three sessions with their Project, branch, elapsed time, state, Checks and Super F key. The billing session, outlined in orange, needs you.">
+  <img src="docs/images/hero.png" width="584" alt="The Omarchy bar with the keek button in orange, reading Needs you, and below it the session list: three sessions with their Project, branch, elapsed time, state, Checks and the Super Ctrl Alt keys. The billing session, outlined in orange, needs you.">
 </p>
 
 ## What the button shows
@@ -20,13 +20,13 @@ The images are drawn from the widget's design, on Omarchy's Cumulus theme. The w
 
 ## The session list
 
-Hover the button to list each session: Project, branch, elapsed time, state, Checks and its Super F key. Click a row to show that session on keek.
+Hover the button to list each session: Project, branch, elapsed time, state, Checks and its Super+Ctrl+Alt key. Click a row to show that session on keek.
 
 While you are in control of a session (a Takeover, running or paused), the button and the list do nothing until you press Done, and the list's rows dim.
 
 ## Install
 
-You need Omarchy 4 with the Quickshell bar, and keek, whose daemon publishes the state this widget reads.
+You need Omarchy 4 with the Quickshell bar, and keek, whose daemon publishes the state this widget reads. The session keys need keek 0.3.0 or later.
 
 ```sh
 omarchy plugin add https://github.com/radimsem/omarchy-keek --enable
@@ -50,7 +50,7 @@ omarchy plugin remove radimsem.keek
 keek ships no keybinding. The list names a shortcut only when `hyprctl binds -j` lists it, so it never shows a key that does nothing:
 
 - **Super+Shift+K** in the list's header, for a bind that switches to `name:keek`.
-- **Super F1 to F4** on each row, for the binds that emit `keek-show <n>`, as keek's `docs/viewer.md` describes. They show only while `keek` is the active workspace, the only place those binds act.
+- **Super+Ctrl+Alt+1 to 4** on each row, for the binds that emit `keek-show <n>`. The widget matches the number row by keycode (10 to 13) or by the digit, with exactly Super, Ctrl and Alt held. Omarchy's Super+number binds don't count. keek's [`docs/viewer.md`](https://github.com/radimsem/keek/blob/main/docs/viewer.md) has the snippet. The keys show only while `keek` is the active workspace, the only place those binds act.
 
 The widget reads your binds when the shell starts and each time Hyprland reloads its config. A bind written in Lua shows in `hyprctl binds -j` without its action, so for those the widget trusts the key and its modifiers.
 
@@ -79,6 +79,14 @@ omarchy plugin validate .
 ```
 
 `CHECKLIST.md` lists the checks to run by hand on a live desktop.
+
+To re-shoot the hero, close every keek session, back up `~/.config/omarchy/plugins/radimsem.keek` outside the plugins folder, copy this checkout over it and run `omarchy restart shell`. Then run:
+
+```sh
+docs/images/capture.sh -d 5 docs/images/hero.png
+```
+
+The script puts the sessions from `docs/images/demo/bar.json` in the bar state, shows the `keek` workspace, waits for you to hover the button, captures the region and restores your workspace. It refuses to run while `$XDG_RUNTIME_DIR/keek/bar.json` exists. Leave off `-d` to wait for Enter instead. The default region fits the bar as it is today; pass `-g` when the bar or monitor differs, and restore the backup afterwards.
 
 ## License
 

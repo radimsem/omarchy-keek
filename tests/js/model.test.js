@@ -139,36 +139,52 @@ test("no focused workspace, or one without a name yet, keeps the record", () => 
 // Binds
 
 function bind(fields) {
-  return Object.assign({ modmask: 64, submap: "", key: "F1", dispatcher: "__lua", arg: "304" }, fields)
+  return Object.assign({ modmask: 76, submap: "", key: "", keycode: 10, dispatcher: "__lua", arg: "304" }, fields)
 }
 
 test("Super+Shift+K shows only when it is bound outside any submap", () => {
-  assert.strictEqual(M.bindsShown([bind({ key: "K", modmask: 65 })]).launch, true)
-  assert.strictEqual(M.bindsShown([bind({ key: "K", modmask: 64 })]).launch, false)
-  assert.strictEqual(M.bindsShown([bind({ key: "K", modmask: 73 })]).launch, false)
-  assert.strictEqual(M.bindsShown([bind({ key: "K", modmask: 65, submap: "keek" })]).launch, false)
+  assert.strictEqual(M.bindsShown([bind({ key: "K", keycode: 0, modmask: 65 })]).launch, true)
+  assert.strictEqual(M.bindsShown([bind({ key: "K", keycode: 0, modmask: 64 })]).launch, false)
+  assert.strictEqual(M.bindsShown([bind({ key: "K", keycode: 0, modmask: 73 })]).launch, false)
+  assert.strictEqual(M.bindsShown([bind({ key: "K", keycode: 0, modmask: 65, submap: "keek" })]).launch, false)
 })
 
 test("a plain Super+Shift+K bind must dispatch to the keek workspace", () => {
-  assert.strictEqual(M.bindsShown([bind({ key: "K", modmask: 65, dispatcher: "workspace", arg: "name:keek" })]).launch, true)
-  assert.strictEqual(M.bindsShown([bind({ key: "K", modmask: 65, dispatcher: "workspace", arg: "3" })]).launch, false)
+  assert.strictEqual(M.bindsShown([bind({ key: "K", keycode: 0, modmask: 65, dispatcher: "workspace", arg: "name:keek" })]).launch, true)
+  assert.strictEqual(M.bindsShown([bind({ key: "K", keycode: 0, modmask: 65, dispatcher: "workspace", arg: "3" })]).launch, false)
 })
 
-test("a Super F key shows only for the keys that are bound", () => {
-  const shown = M.bindsShown([bind({ key: "F1" }), bind({ key: "F3" }), bind({ key: "F2", submap: "keek" }), bind({ key: "F4", modmask: 0 })])
+test("a Super+Ctrl+Alt number shows only for the numbers that are bound", () => {
+  const shown = M.bindsShown([bind({ keycode: 10 }), bind({ keycode: 12 }), bind({ keycode: 11, submap: "keek" }), bind({ keycode: 13, modmask: 64 })])
   assert.deepStrictEqual([1, 2, 3, 4].map((n) => M.showsKey(shown, n)), [true, false, true, false])
 })
 
-test("a plain Super F bind must emit keek-show with its own number", () => {
-  const shown = M.bindsShown([bind({ key: "F1", dispatcher: "event", arg: "keek-show 1" }), bind({ key: "F2", dispatcher: "event", arg: "keek-show 1" })])
+test("a Super+Ctrl+Alt bind counts by keycode or by digit, never with other modifiers", () => {
+  assert.strictEqual(M.showsKey(M.bindsShown([bind({ key: "2", keycode: 0 })]), 2), true)
+  for (const modmask of [64, 68, 77]) {
+    assert.strictEqual(M.showsKey(M.bindsShown([bind({ keycode: 11, modmask })]), 2), false)
+  }
+  assert.strictEqual(M.showsKey(M.bindsShown([bind({ key: "F2", keycode: 0, modmask: 64 })]), 2), false)
+  assert.strictEqual(M.showsKey(M.bindsShown([bind({ key: "F2", keycode: 0, modmask: 76 })]), 2), false)
+})
+
+test("a plain Super+Ctrl+Alt bind must emit keek-show with its own number", () => {
+  const shown = M.bindsShown([bind({ keycode: 10, dispatcher: "event", arg: "keek-show 1" }), bind({ keycode: 11, dispatcher: "event", arg: "keek-show 1" })])
   assert.deepStrictEqual([M.showsKey(shown, 1), M.showsKey(shown, 2)], [true, false])
 })
 
-test("a row shows its Super F key only on keek, where keek's binds act", () => {
-  const shown = M.bindsShown([bind({ key: "F2" })])
+test("a row shows its key only on keek, where keek's binds act", () => {
+  const shown = M.bindsShown([bind({ keycode: 11 })])
   assert.strictEqual(M.rowShowsKey(shown, 2, true), true)
   assert.strictEqual(M.rowShowsKey(shown, 2, false), false)
   assert.strictEqual(M.rowShowsKey(shown, 1, true), false)
+})
+
+test("a Lua function bind from Hyprland 0.57 counts like a __lua bind", () => {
+  const fn = "function: 0x5574c3aeb160"
+  assert.strictEqual(M.showsKey(M.bindsShown([bind({ keycode: 11, dispatcher: fn, arg: "393" })]), 2), true)
+  assert.strictEqual(M.bindsShown([bind({ key: "K", keycode: 0, modmask: 65, dispatcher: fn, arg: "399" })]).launch, true)
+  assert.strictEqual(M.showsKey(M.bindsShown([bind({ keycode: 10, dispatcher: "HL.Dispatcher(exec_cmd)" })]), 1), false)
 })
 
 test("unreadable binds show no shortcut", () => {
