@@ -5,13 +5,13 @@ set -euo pipefail
 
 usage() {
   echo "usage: ${0##*/} [-g REGION] [-s SCALE] [-d SECONDS] <out.png>" >&2
-  echo "  -g  grim region, default \"0,0 820x640\"" >&2
+  echo "  -g  grim region, default \"0,0 584x484\"" >&2
   echo "  -s  grim scale, default 2" >&2
   echo "  -d  wait SECONDS instead of pressing Enter" >&2
   exit 2
 }
 
-region="0,0 820x640"
+region="0,0 584x484"
 scale=2
 delay=""
 while getopts g:s:d: opt; do

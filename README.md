@@ -3,7 +3,7 @@
 See your [keek](https://github.com/radimsem/keek) Agent Sessions from the Omarchy bar, and get to the one that needs you in one click.
 
 <p align="center">
-  <img src="docs/images/hero.png" width="820" alt="The Omarchy bar with the keek button in orange, reading Needs you, and below it the session list: three sessions with their Project, branch, elapsed time, state, Checks and the Super Ctrl Alt keys. The billing session, outlined in orange, needs you.">
+  <img src="docs/images/hero.png" width="584" alt="The Omarchy bar with the keek button in orange, reading Needs you, and below it the session list: three sessions with their Project, branch, elapsed time, state, Checks and the Super Ctrl Alt keys. The billing session, outlined in orange, needs you.">
 </p>
 
 ## What the button shows
