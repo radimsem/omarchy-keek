@@ -33,7 +33,7 @@ fi
 dir=$XDG_RUNTIME_DIR/keek
 bar=$dir/bar.json
 if [[ -e $bar ]]; then
-  echo "$bar exists, so keek sessions are live. Close them and retry." >&2
+  echo "$bar exists, so keek may have live sessions. Close them, or restart keek if none are open, and retry." >&2
   exit 1
 fi
 
@@ -65,7 +65,7 @@ if ((id > 0)); then target=$id; else target=name:$name; fi
 # The widget counts elapsed time from opened_at, so a fixed date would read
 # hours. The offsets in seconds, one per session, give 2:20, 3:52 and 3:01.
 payload=$(jq --argjson ago '[140, 232, 181]' '
-  .sessions |= (to_entries | map(.value + {opened_at: (now - $ago[.key] | floor | todate)}))
+  .sessions |= (to_entries | map(.value + {opened_at: (now - ($ago[.key] // 0) | floor | todate)}))
 ' "$fixture")
 
 [[ -d $dir ]] || made_dir=1

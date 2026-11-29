@@ -80,13 +80,13 @@ omarchy plugin validate .
 
 `CHECKLIST.md` lists the checks to run by hand on a live desktop.
 
-To re-shoot the hero, load this branch's widget in the shell and close every keek session. Then run:
+To re-shoot the hero, close every keek session, back up `~/.config/omarchy/plugins/radimsem.keek` outside the plugins folder, copy this checkout over it and run `omarchy restart shell`. Then run:
 
 ```sh
 docs/images/capture.sh -d 5 docs/images/hero.png
 ```
 
-The script puts the sessions from `docs/images/demo/bar.json` in the bar state, shows the `keek` workspace, waits for you to hover the button, captures the region and restores your workspace. It refuses to run while `$XDG_RUNTIME_DIR/keek/bar.json` exists. Leave off `-d` to wait for Enter instead.
+The script puts the sessions from `docs/images/demo/bar.json` in the bar state, shows the `keek` workspace, waits for you to hover the button, captures the region and restores your workspace. It refuses to run while `$XDG_RUNTIME_DIR/keek/bar.json` exists. Leave off `-d` to wait for Enter instead. The default region fits the bar as it is today; pass `-g` when the bar or monitor differs, and restore the backup afterwards.
 
 ## License
 
