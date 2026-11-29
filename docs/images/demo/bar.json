@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "sessions": [
+    {
+      "n": 1,
+      "project": "myapp",
+      "branch": "fix/17-login-redirect",
+      "color": "#4ccce0",
+      "opened_at": "2026-01-01T00:00:00Z",
+      "state": "working",
+      "verdict": null,
+      "detail": "click \"Billing\"",
+      "checks": "pp--",
+      "in_focus": true
+    },
+    {
+      "n": 2,
+      "project": "billing",
+      "branch": "feat/42-invoice-pdf",
+      "color": "#a96cf0",
+      "opened_at": "2026-01-01T00:00:00Z",
+      "state": "needs_you",
+      "verdict": null,
+      "detail": "Recovery key for the export step",
+      "checks": "pp--",
+      "in_focus": false
+    },
+    {
+      "n": 3,
+      "project": "admin",
+      "branch": "fix/63-invite-role",
+      "color": "#f07ab8",
+      "opened_at": "2026-01-01T00:00:00Z",
+      "state": "working",
+      "verdict": null,
+      "detail": "type \"editor@example.com\"",
+      "checks": "pp-",
+      "in_focus": false
+    }
+  ]
+}
