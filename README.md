@@ -29,11 +29,13 @@ Each card has a close button at its top right:
 
 The widget runs `keek session stop` or `keek session dismiss` with the card's number and session id, so a card whose slot has meanwhile gone to another session changes nothing. When keek refuses, the card shows keek's reason until the list closes. When keek can't be run at all, the card says so.
 
-While you are in control of a session (a Takeover, running or paused), the button and the list do nothing until you press Done, and the list's rows dim. The close buttons still work.
+While four sessions are running, a fifth `open_session` waits for a place. The list shows it under "Waiting for a place", below the sessions and with a dashed outline: its Project, its branch and how long it has waited. The header then reads like "4 running · 1 waiting". Its X, "Cancel <project>", cancels the wait at once and asks nothing. The widget runs `keek session cancel-wait <id>`, and the coding agent is told the developer cancelled it. When keek refuses, the card shows keek's reason until the list closes.
+
+While you are in control of a session (a Takeover, running or paused), the button and the list do nothing until you press Done, and the list's rows dim. The close buttons still work, and so does cancelling a wait.
 
 ## Install
 
-You need Omarchy 4 with the Quickshell bar, and keek, whose daemon publishes the state this widget reads. The session keys need keek 0.3.0 or later. The close button needs a keek with the `keek session` command, on the shell's `PATH`.
+You need Omarchy 4 with the Quickshell bar, and keek, whose daemon publishes the state this widget reads. The session keys need keek 0.3.0 or later. The close button, on session and waiting cards, needs a keek with the `keek session` command, on the shell's `PATH`.
 
 ```sh
 omarchy plugin add https://github.com/radimsem/omarchy-keek --enable
@@ -67,7 +69,7 @@ keek's daemon writes `$XDG_RUNTIME_DIR/keek/bar.json` when a session opens, chan
 
 - keek writes a temporary file and renames it over the old one, so the widget never reads half a file.
 - An ended session keeps its entry until you dismiss its card, on keek or from the list. keek removes the file when no session is left.
-- The file holds a schema `version` and one entry per session. This widget reads version 1, and hides itself when it finds no file, no sessions or a version it doesn't know. keek documents the fields in its `docs/viewer.md`, under Bar Widget.
+- The file holds a schema `version`, one entry per session and the opens waiting for a place. This widget reads version 1, and hides itself when it finds no file, no sessions or a version it doesn't know. keek documents the fields in its `docs/viewer.md`, under Bar Widget.
 
 To know where to go back to, the widget records each workspace that gains focus, on any monitor. It skips `keek`, `keek-rail` and special workspaces, so going back never lands on the rail. If it has recorded none, for example after the shell restarts on `keek`, going back lands on workspace 1.
 

@@ -281,4 +281,58 @@ test("a failed verb shows its first line, or says keek could not run", () => {
   assert.strictEqual(M.failureLine(undefined), M.failureLine(""))
 })
 
+// Waiting for a place
+
+const waitingText = '{"version":1,"sessions":[{"n":1,"id":"a","project":"a","state":"working"}],"waiting":[{"id":3,"project":"reports","branch":"feat/71-csv-export","waiting_since":"2026-12-07T10:00:00Z"}]}'
+
+test("a bar state with a waiting list yields one entry per open waiting", () => {
+  assert.deepStrictEqual(M.parseWaiting(waitingText).map(w => [w.id, w.project, w.branch]), [["3", "reports", "feat/71-csv-export"]])
+})
+
+test("a waiting entry carries the time it began waiting", () => {
+  assert.strictEqual(M.parseWaiting(waitingText)[0].waitingSince, Date.parse("2026-12-07T10:00:00Z"))
+})
+
+test("a bar state without a waiting list has nothing waiting", () => {
+  assert.deepStrictEqual(M.parseWaiting('{"version":1,"sessions":[]}'), [])
+})
+
+test("a waiting list of an unknown version is ignored", () => {
+  assert.deepStrictEqual(M.parseWaiting('{"version":2,"waiting":[{"id":3}]}'), [])
+})
+
+test("an unreadable bar state has nothing waiting", () => {
+  assert.deepStrictEqual(M.parseWaiting("not json"), [])
+})
+
+test("a waiting entry without an id is skipped and a null branch reads as empty", () => {
+  const text = '{"version":1,"sessions":[],"waiting":[{"project":"x"},{"id":"4","project":"y","branch":null,"waiting_since":"2026-12-07T10:00:00Z"}]}'
+  assert.deepStrictEqual(M.parseWaiting(text).map(w => [w.id, w.branch]), [["4", ""]])
+})
+
+test("the header counts running sessions beside the ones waiting", () => {
+  assert.strictEqual(M.headerLabel(new Array(4).fill({ state: "working" }), [{}]), "4 running · 1 waiting")
+})
+
+test("the header counts sessions alone when none is waiting", () => {
+  assert.strictEqual(M.headerLabel([{ state: "working" }, { state: "ended" }], []), "2 sessions")
+})
+
+test("the header leaves ended sessions out of the running count", () => {
+  assert.strictEqual(M.headerLabel([{ state: "working" }, { state: "ended" }], [{}, {}]), "1 running · 2 waiting")
+})
+
+test("the cancel button names its action and the project", () => {
+  assert.strictEqual(M.cancelLabel("reports"), "Cancel reports")
+})
+
+test("cancel runs keek session cancel-wait with the waiting id", () => {
+  assert.deepStrictEqual(M.cancelWaitArgs({ id: "3" }), ["keek", "session", "cancel-wait", "3"])
+})
+
+test("the waiting section is titled and explained", () => {
+  assert.strictEqual(M.WAITING_TITLE, "Waiting for a place")
+  assert.strictEqual(M.WAITING_DETAIL, "Opens in the first place that frees up. Its agent is told it is waiting.")
+})
+
 if (failed) { console.log(failed + " failed"); process.exit(1) }

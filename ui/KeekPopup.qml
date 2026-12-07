@@ -11,6 +11,7 @@ PopupCard {
   id: root
 
   property var sessions: []
+  property var waiting: []
   property string buttonState: "idle"
   property var shownBinds: null
   property bool onKeek: false
@@ -85,6 +86,15 @@ PopupCard {
     else root.confirmId = session.id
   }
 
+  // Cancelling a wait loses nothing that is running, so it needs no confirm.
+  function cancelWait(item) {
+    if (root.verb.running) return
+    var next = Object.assign({}, root.failures)
+    delete next[item.id]
+    root.failures = next
+    root.runVerb(Model.cancelWaitArgs(item), item.id)
+  }
+
   function stopSession(session) {
     if (!root.verb.running) root.runVerb(Model.stopArgs(session), session.id)
   }
@@ -130,7 +140,7 @@ PopupCard {
 
         Text {
           anchors.verticalCenter: parent.verticalCenter
-          text: Model.sessionCount(root.sessions.length)
+          text: Model.headerLabel(root.sessions, root.waiting)
           textFormat: Text.PlainText
           color: root.muted
           font.family: root.fontFamily
@@ -191,6 +201,37 @@ PopupCard {
           onCloseRequested: root.closeSession(sessionCard.modelData)
           onStopRequested: root.stopSession(sessionCard.modelData)
           onKeepRequested: root.keepSession()
+        }
+      }
+    }
+
+    Column {
+      visible: root.waiting.length > 0
+      width: parent.width
+      topPadding: Style.space(4)
+      spacing: Style.space(8)
+
+      Text {
+        x: Style.space(4)
+        text: Model.WAITING_TITLE
+        textFormat: Text.PlainText
+        color: root.muted
+        font.family: root.fontFamily
+        font.pixelSize: Style.font.body
+      }
+
+      Repeater {
+        model: root.waiting
+
+        KeekWaitingCard {
+          id: waitingCard
+          width: parent.width
+          now: root.now
+          fontFamily: root.fontFamily
+          textColor: root.textColor
+          muted: root.muted
+          failure: root.failures[waitingCard.modelData.id] || ""
+          onCancelRequested: root.cancelWait(waitingCard.modelData)
         }
       }
     }
