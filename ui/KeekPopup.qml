@@ -21,6 +21,10 @@ PopupCard {
   property string confirmId: ""
   // Failure lines keyed by session id, shown until the list closes.
   property var failures: ({})
+  // "open" or "history"; each opening starts on the tab the widget asks for.
+  property string tab: "open"
+  property string startTab: "open"
+  property bool historyAsked: false
 
   readonly property bool inert: buttonState === "takeover"
   readonly property color textColor: Commons.Color.popups.text
@@ -28,6 +32,7 @@ PopupCard {
   readonly property color keyEdge: Util.alpha(textColor, 0.4)
 
   signal sessionClicked(int n)
+  signal fullHistoryRequested()
 
   triggerMode: "hover"
   padding: Style.space(16)
@@ -104,9 +109,24 @@ PopupCard {
     if (!root.verb.running) root.confirmId = ""
   }
 
-  onOpenChanged: if (!open) {
-    root.confirmId = ""
-    root.failures = ({})
+  function selectTab(key) {
+    if (root.tab === key) return
+    root.tab = key
+    if (key === "history" && !root.historyAsked) {
+      root.historyAsked = true
+      historyTab.load()
+    }
+  }
+
+  onOpenChanged: {
+    if (open) {
+      root.historyAsked = false
+      root.tab = ""
+      root.selectTab(root.startTab)
+    } else {
+      root.confirmId = ""
+      root.failures = ({})
+    }
   }
 
   Column {
@@ -119,33 +139,23 @@ PopupCard {
 
     Item {
       width: parent.width
-      implicitHeight: Math.max(header.implicitHeight, launchKeys.implicitHeight)
+      implicitHeight: Math.max(tabRow.implicitHeight, launchKeys.implicitHeight)
 
-      Row {
-        id: header
+      KeekTabs {
+        id: tabRow
         anchors.left: parent.left
-        anchors.leftMargin: Style.space(4)
+        anchors.right: launchKeys.visible ? launchKeys.left : parent.right
+        anchors.rightMargin: launchKeys.visible ? Style.space(12) : 0
         anchors.verticalCenter: parent.verticalCenter
-        spacing: Style.space(10)
-
-        Text {
-          anchors.verticalCenter: parent.verticalCenter
-          text: "keek"
-          textFormat: Text.PlainText
-          color: root.textColor
-          font.family: root.fontFamily
-          font.pixelSize: Style.font.subtitle
-          font.bold: true
-        }
-
-        Text {
-          anchors.verticalCenter: parent.verticalCenter
-          text: Model.headerLabel(root.sessions, root.waiting)
-          textFormat: Text.PlainText
-          color: root.muted
-          font.family: root.fontFamily
-          font.pixelSize: Style.font.body
-        }
+        model: [
+          { key: "open", label: Model.openTabLabel(root.sessions.length) },
+          { key: "history", label: "History" }
+        ]
+        current: root.tab
+        fontFamily: root.fontFamily
+        textColor: root.textColor
+        muted: root.muted
+        onSelected: function(key) { root.selectTab(key) }
       }
 
       Row {
@@ -177,7 +187,19 @@ PopupCard {
       }
     }
 
+    Text {
+      visible: root.tab === "open" && root.sessions.length === 0
+      x: Style.space(4)
+      topPadding: Style.space(4)
+      text: Model.NO_SESSIONS
+      textFormat: Text.PlainText
+      color: root.muted
+      font.family: root.fontFamily
+      font.pixelSize: Style.font.body
+    }
+
     Column {
+      visible: root.tab === "open" && root.sessions.length > 0
       width: parent.width
       spacing: Style.space(8)
 
@@ -206,7 +228,7 @@ PopupCard {
     }
 
     Column {
-      visible: root.waiting.length > 0
+      visible: root.tab === "open" && root.waiting.length > 0
       width: parent.width
       topPadding: Style.space(4)
       spacing: Style.space(8)
@@ -237,6 +259,7 @@ PopupCard {
     }
 
     Text {
+      visible: root.tab === "open" && root.sessions.length > 0
       width: parent.width - Style.space(8)
       x: Style.space(4)
       text: Model.footerText(root.buttonState, root.previousWorkspace)
@@ -246,6 +269,20 @@ PopupCard {
       color: root.muted
       font.family: root.fontFamily
       font.pixelSize: Style.font.body
+    }
+
+    // A Takeover leaves history working: it reads Evidence, not sessions.
+    KeekHistoryTab {
+      id: historyTab
+      visible: root.tab === "history"
+      width: parent.width
+      maxListHeight: root.availableCardHeight > 0
+        ? Math.max(Style.space(120), root.availableCardHeight - root.verticalContentInset - tabRow.implicitHeight - Style.space(40) - column.spacing * 2)
+        : Style.space(600)
+      fontFamily: root.fontFamily
+      textColor: root.textColor
+      muted: root.muted
+      onFullHistoryRequested: root.fullHistoryRequested()
     }
   }
 }

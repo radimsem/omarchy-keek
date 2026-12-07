@@ -8,10 +8,11 @@ See your [keek](https://github.com/radimsem/keek) Agent Sessions from the Omarch
 
 ## What the button shows
 
-The button appears while at least one session is on the keek workspace. With no session open, it takes no space in the bar.
+The button shows whenever keek is installed. The widget looks for `keek` on the `PATH` once, when the shell starts, so a keek installed later shows from the next shell start.
 
 | Button | What it means |
 | --- | --- |
+| <img src="docs/images/bar-none.png" width="420" alt="The keek button after workspace 6: a dimmed outlined cursor and no dots."> | **No sessions.** A dimmed cursor with no dots. Hovering it does nothing. Click to open the list on History. |
 | <img src="docs/images/bar-sessions.png" width="420" alt="The keek button after workspace 6: an outlined cursor and three coloured dots."> | **Sessions open.** One dot per session, in its cursor colour. A session that ended shows as a ring until you dismiss its card. Click to show the keek workspace. |
 | <img src="docs/images/bar-on-keek.png" width="420" alt="The keek button highlighted like an active workspace, with a filled cursor."> | **On keek.** Highlighted like the active workspace. Click again to go back to where you came from. |
 | <img src="docs/images/bar-needs-you.png" width="420" alt="The keek button in orange, reading Needs you, with a white ring on the second dot."> | **A session needs you.** Orange while a Help Request waits. A white ring marks the waiting session. Click to show it. |
@@ -20,7 +21,9 @@ The images are drawn from the widget's design, on Omarchy's Cumulus theme. The w
 
 ## The session list
 
-Hover the button to list each session: Project, branch, elapsed time, state, Checks and its Super+Ctrl+Alt key. Click a row to show that session on keek.
+The list has two tabs: "Open · n", with n the sessions on the keek workspace, and "History". With a session open, hover the button: the list opens on Open. With none, click the button: the list opens on History, and Open reads "No sessions open."
+
+Open lists each session: Project, branch, elapsed time, state, Checks and its Super+Ctrl+Alt key. Click a row to show that session on keek.
 
 Each card has a close button at its top right:
 
@@ -29,9 +32,19 @@ Each card has a close button at its top right:
 
 The widget runs `keek session stop` or `keek session dismiss` with the card's number and session id, so a card whose slot has meanwhile gone to another session changes nothing. When keek refuses, the card shows keek's reason until the list closes. When keek can't be run at all, the card says so.
 
-While four sessions are running, a fifth `open_session` waits for a place. The list shows it under "Waiting for a place", below the sessions and with a dashed outline: its Project, its branch and how long it has waited. The header then reads like "4 running · 1 waiting". Its X, "Cancel <project>", cancels the wait at once and asks nothing. The widget runs `keek session cancel-wait <id>`, and the coding agent is told the developer cancelled it. When keek refuses, the card shows keek's reason until the list closes.
+While four sessions are running, a fifth `open_session` waits for a place. The list shows it under "Waiting for a place", below the sessions and with a dashed outline: its Project, its branch and how long it has waited. Waiting opens don't count in "Open · n". Its X, "Cancel <project>", cancels the wait at once and asks nothing. The widget runs `keek session cancel-wait <id>`, and the coding agent is told the developer cancelled it. When keek refuses, the card shows keek's reason until the list closes.
 
-While you are in control of a session (a Takeover, running or paused), the button and the list do nothing until you press Done, and the list's rows dim. The close buttons still work, and so does cancelling a wait.
+While you are in control of a session (a Takeover, running or paused), the button and the Open tab do nothing until you press Done, and the list's rows dim. The close buttons still work, and so does cancelling a wait. The History tab works as usual.
+
+## History
+
+The History tab lists the 10 newest sessions keek filed, from any day, grouped under Today, Yesterday or the date. Each row shows the Verdict, the Project, the branch and how long the session ran. A session whose Session Timeline keek can't read shows "Report unreadable", and one filed before keek kept that record shows its Verdict alone.
+
+- **Play video** opens the Verification Video, or the Raw Recording when there is none, with `xdg-open`. A session with neither has no Play video button.
+- **Open folder** opens the session's Evidence folder.
+- **Show full history** runs `keek history`, which opens the full list on its own workspace, and closes the list. Esc there returns to where you were.
+
+The widget runs `keek history --json --limit 10` the first time History shows after the list opens, not again when you switch tabs, and never polls. When keek fails, the tab shows "Couldn't list sessions:" and keek's reason. History needs a keek with the `keek history` command.
 
 ## Install
 
@@ -69,7 +82,7 @@ keek's daemon writes `$XDG_RUNTIME_DIR/keek/bar.json` when a session opens, chan
 
 - keek writes a temporary file and renames it over the old one, so the widget never reads half a file.
 - An ended session keeps its entry until you dismiss its card, on keek or from the list. keek removes the file when no session is left.
-- The file holds a schema `version`, one entry per session and the opens waiting for a place. This widget reads version 1, and hides itself when it finds no file, no sessions or a version it doesn't know. keek documents the fields in its `docs/viewer.md`, under Bar Widget.
+- The file holds a schema `version`, one entry per session and the opens waiting for a place. This widget reads version 1, and shows no sessions when it finds no file, no sessions or a version it doesn't know. keek documents the fields in its `docs/viewer.md`, under Bar Widget.
 
 To know where to go back to, the widget records each workspace that gains focus, on any monitor. It skips `keek`, `keek-rail` and special workspaces, so going back never lands on the rail. If it has recorded none, for example after the shell restarts on `keek`, going back lands on workspace 1.
 

@@ -173,4 +173,8 @@ test("a history failure with no stderr still says what happened", () => {
   assert.strictEqual(M.historyError(undefined), M.historyError(""))
 })
 
+test("a keek that can't be run says where to look", () => {
+  assert.strictEqual(M.HISTORY_NOT_RUN, "Couldn't list sessions: keek could not be run. Check that keek is on the shell's PATH.")
+})
+
 if (failed) { console.log(failed + " failed"); process.exit(1) }

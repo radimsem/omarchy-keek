@@ -11,7 +11,15 @@ Quickshell gives a test no way to read a widget's state, so a person runs these 
 
 ## Checks
 
-- [ ] **No sessions: hidden.** With no session on the keek workspace, there is no keek button and no gap where it would be. `$XDG_RUNTIME_DIR/keek/bar.json` is absent.
+- [ ] **No sessions: dimmed glyph that opens History.** With no session on the keek workspace (`$XDG_RUNTIME_DIR/keek/bar.json` is absent), the button shows a dimmed outlined cursor with no dots and no pill. Hovering it opens nothing. A click opens the list on the History tab; a second click closes it.
+- [ ] **No keek: hidden.** With no `keek` on the shell's `PATH`, run `omarchy restart shell`. There is no keek button and no gap where it would be.
+- [ ] **Tabs.** Open two sessions and hover the button. The list opens on "Open · 2" with the session cards. Click "History": the tab turns highlighted and lists past sessions. Close and reopen the list: it opens on Open again.
+- [ ] **Open · 0.** With no session open, click the button, then click "Open · 0". It reads "No sessions open."
+- [ ] **History list.** On History, up to 10 sessions show, newest first, under "Today", "Yesterday" or a date. Each row has the Verdict glyph and word in its colour, the Project, the branch and "ran m:ss". `keek history --json --limit 10` runs once each time the list opens on History or you first switch to it, and not again when you switch tabs while the list stays open.
+- [ ] **History: Play video.** Click a row's play button. The session's Verification Video opens in your video player. On a session with only a Raw Recording, the Raw Recording opens. A session with neither shows no play button.
+- [ ] **History: Open folder.** Click a row's folder button. The session's Evidence folder opens in your file manager.
+- [ ] **History: Show full history and Esc back.** From workspace 2, click "Show full history". The list closes and the bar switches to the History Workspace, `keek-history`. Press Esc: the bar returns to workspace 2.
+- [ ] **History: no keek history.** With a keek that has no `history` command, open History. It reads "Couldn't list sessions:" and keek's reason.
 - [ ] **Two sessions: two dots.** Open two sessions. The button shows the outline glyph and two dots, each in its session's cursor colour, on the occupied-pill background.
 - [ ] **On keek: highlighted.** Click the button from workspace 2. The bar switches to `keek`, and the button shows the active-pill background and the filled glyph.
 - [ ] **On keek: back.** Click the button again. The bar returns to workspace 2, not to `keek-rail`. Repeat after Super+Ctrl+Alt+2 swaps a session in from the rail: the click still returns to workspace 2. With two monitors, focus a workspace on the other monitor by moving the pointer or with a monitor bind, then switch to `keek`: the click returns to that workspace.
@@ -19,10 +27,11 @@ Quickshell gives a test no way to read a widget's state, so a person runs these 
 - [ ] **Help Request: orange.** Have a Verifier call `request_help`. The button turns orange (`#fba35e`) with dark text and "Needs you", and the waiting session's dot gets a white ring. The widget does not switch workspace on its own.
 - [ ] **Help Request: a click shows that session.** From another workspace, click the orange button. The bar switches to `keek` and the waiting session moves to the focus slot.
 - [ ] **Help Request on keek: a click shows that session.** On `keek`, with another session in the focus slot, click the orange button. The bar stays on `keek` and the waiting session moves to the focus slot; it does not go back to the previous workspace.
+- [ ] **Takeover: History still works.** During a Takeover, hover the button and click "History". The list loads, and Play video and Open folder work.
 - [ ] **Takeover: inert.** Press Take control. The button shows the active-pill background and filled glyph, the pointer stays an arrow, and a click does nothing. Hover it: the rows are dimmed, a click on a row does nothing, and the list reads "Sessions unlock when you press Done." Step away and check the same while the Takeover is paused. Press Done: the button works again.
 - [ ] **Ended session: ring.** Let a session end. Its dot turns into a ring in its colour, and its row shows the Verdict with no clock.
-- [ ] **Hover list.** Hover the button. After a moment a list opens under it with one row per session: glyph in the cursor colour, Project, branch, elapsed time, state line, "N of M" with one tick per Check, "in focus" on the focus-slot session, and the `Super` `Ctrl` `Alt` `n` keycaps when that bind exists and you are on `keek`. Super+Shift+K shows in the header only when that bind exists.
-- [ ] **Super Ctrl Alt keys only on keek.** Hover the button on `keek`: each row shows `Super` `Ctrl` `Alt` and its number. Hover it from workspace 2: no row shows them, while Super+Shift+K stays in the header. The elapsed time counts up while the list is open.
+- [ ] **Hover list.** Hover the button. After a moment a list opens under it on the Open tab, with one row per session: glyph in the cursor colour, Project, branch, elapsed time, state line, "N of M" with one tick per Check, "in focus" on the focus-slot session, and the `Super` `Ctrl` `Alt` `n` keycaps when that bind exists and you are on `keek`. Super+Shift+K shows right of the tabs only when that bind exists.
+- [ ] **Super Ctrl Alt keys only on keek.** Hover the button on `keek`: each row shows `Super` `Ctrl` `Alt` and its number. Hover it from workspace 2: no row shows them, while Super+Shift+K stays right of the tabs. The elapsed time counts up while the list is open.
 - [ ] **Hover list: a row click.** From another workspace, click a row. The bar switches to `keek` and that session moves to the focus slot. The list closes.
 - [ ] **Hover list: dismiss.** Move the pointer from the button into the list: it stays open. Move it off both: it closes within a fraction of a second.
 - [ ] **Shortcuts follow the binds.** On `keek`, remove the Super+Ctrl+Alt+3 bind and reload Hyprland. Its keys disappear from row 3 without a shell restart.
@@ -36,15 +45,15 @@ Quickshell gives a test no way to read a widget's state, so a person runs these 
 - [ ] **Close button: failure.** Close the list, close session 2 on keek and open another so slot 2 changes hands, then in a terminal run `keek session stop 2 --id <the old id>`: it prints "Session 2 is now <project>, not the one you meant. Nothing was stopped." In the list, the same line shows in a card when keek refuses its verb, and stays until the list closes.
 - [ ] **Close button: keek missing.** Start the shell with a `PATH` that lacks keek and click an X. The card reads "keek could not be run, so nothing changed. Check that keek is on the shell's PATH."
 - [ ] **Close button: Takeover.** During a Takeover the rows are dimmed and inert, but the X still stops or dismisses its card.
-- [ ] **Waiting: header.** Have four sessions running, then open a fifth. The list header reads "4 running · 1 waiting".
+- [ ] **Waiting: tab count.** Have four sessions running, then open a fifth. The Open tab reads "Open · 4"; the waiting open doesn't count.
 - [ ] **Waiting: card.** Under the sessions, the list shows "Waiting for a place" and a card with a dashed outline and no fill. It has an outlined cursor glyph, the Project, the branch and an elapsed time that counts up. Beneath them it reads "Opens in the first place that frees up. Its agent is told it is waiting."
-- [ ] **Waiting: cancel.** Click the X on the waiting card. The card disappears at once with no question, the header drops the waiting count, and the coding agent's `open_session` returns "The developer cancelled this verification from the keek bar. Don't open it again; report that the change was not verified."
+- [ ] **Waiting: cancel.** Click the X on the waiting card. The card disappears at once with no question, and the coding agent's `open_session` returns "The developer cancelled this verification from the keek bar. Don't open it again; report that the change was not verified."
 - [ ] **Waiting: opens.** Open a fifth session again, let a running session end and dismiss its card. The waiting card leaves the list and the new session takes the first place that freed up.
 - [ ] **Waiting: Takeover.** During a Takeover the waiting card is not dimmed, and its X still cancels the wait.
-- [ ] **Accessibility.** With a screen reader or an accessibility inspector, the button reads "keek, 2 sessions. Show the keek workspace." off keek, "Go back to the previous workspace." on keek, and "keek, 2 sessions, one needs you. Show it." during a Help Request. Each card's close button reads "Stop <project>", or "Dismiss <project>" on an ended card, and the confirm's buttons read "Keep running" and "Stop session". A waiting card's X reads "Cancel <project>".
-- [ ] **Shell start before keek.** Log in fresh, so `$XDG_RUNTIME_DIR/keek` doesn't exist yet, and open a session before anything else starts keek. The button appears without a shell restart.
+- [ ] **Accessibility.** With a screen reader or an accessibility inspector, the button reads "keek, no sessions open. Show history." with no session, "keek, 2 sessions. Show the keek workspace." off keek, "Go back to the previous workspace." on keek, and "keek, 2 sessions, one needs you. Show it." during a Help Request. Each card's close button reads "Stop <project>", or "Dismiss <project>" on an ended card, and the confirm's buttons read "Keep running" and "Stop session". A waiting card's X reads "Cancel <project>". The tabs read as tabs named "Open · 2" and "History", and a history row's buttons read "Play the video of <project>" and "Open the Evidence folder of <project>".
+- [ ] **Shell start before keek.** Log in fresh, so `$XDG_RUNTIME_DIR/keek` doesn't exist yet, and open a session before anything else starts keek. The button gains the session's dot without a shell restart.
 
 ## After
 
-- Close the sessions. The button disappears.
+- Close the sessions. The button dims.
 - Return to the workspace, focus and windows you noted.

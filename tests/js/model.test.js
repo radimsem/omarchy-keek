@@ -310,18 +310,6 @@ test("a waiting entry without an id is skipped and a null branch reads as empty"
   assert.deepStrictEqual(M.parseWaiting(text).map(w => [w.id, w.branch]), [["4", ""]])
 })
 
-test("the header counts running sessions beside the ones waiting", () => {
-  assert.strictEqual(M.headerLabel(new Array(4).fill({ state: "working" }), [{}]), "4 running · 1 waiting")
-})
-
-test("the header counts sessions alone when none is waiting", () => {
-  assert.strictEqual(M.headerLabel([{ state: "working" }, { state: "ended" }], []), "2 sessions")
-})
-
-test("the header leaves ended sessions out of the running count", () => {
-  assert.strictEqual(M.headerLabel([{ state: "working" }, { state: "ended" }], [{}, {}]), "1 running · 2 waiting")
-})
-
 test("the cancel button names its action and the project", () => {
   assert.strictEqual(M.cancelLabel("reports"), "Cancel reports")
 })
