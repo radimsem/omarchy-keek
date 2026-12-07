@@ -233,4 +233,106 @@ test("the list footer says where the button goes", () => {
   assert.strictEqual(M.footerText("takeover", null), "Sessions unlock when you press Done.")
 })
 
+// Closing a session
+
+const card = { n: 2, id: "admin_09-14-03", project: "admin", state: "working" }
+
+test("a session keeps its id, or an empty one when keek sends none", () => {
+  assert.strictEqual(M.parseBarState('{"version":1,"sessions":[{"n":2,"id":"admin_09-14-03","project":"admin"}]}')[0].id, "admin_09-14-03")
+  assert.strictEqual(M.parseBarState('{"version":1,"sessions":[{"n":2,"project":"admin"}]}')[0].id, "")
+  assert.strictEqual(M.parseBarState('{"version":1,"sessions":[{"n":2,"id":7,"project":"admin"}]}')[0].id, "")
+})
+
+test("an ended card is dismissed, every other card is stopped", () => {
+  assert.strictEqual(M.closeKind("ended"), "dismiss")
+  assert.strictEqual(M.closeKind("needs_you"), "stop")
+  assert.strictEqual(M.closeKind("opening"), "stop")
+  assert.strictEqual(M.closeKind("takeover"), "stop")
+})
+
+test("the close button names its action and the project", () => {
+  assert.strictEqual(M.closeLabel(card), "Stop admin")
+  assert.strictEqual(M.closeLabel({ ...card, state: "ended" }), "Dismiss admin")
+})
+
+test("the confirm asks to stop the project", () => {
+  assert.strictEqual(M.confirmTitle("admin"), "Stop admin?")
+})
+
+test("the confirm body says what a stop files", () => {
+  assert.strictEqual(M.confirmBody("working"), "The Verifier stops now and keek files the session as Incomplete, with its video so far. Its coding agent gets no Verdict.")
+  assert.strictEqual(M.confirmBody("needs_you"), M.confirmBody("working"))
+  assert.strictEqual(M.confirmBody("opening"), "It hasn't started recording, so nothing is filed.")
+})
+
+test("stop runs keek session stop with the slot and the session id", () => {
+  assert.deepStrictEqual(M.stopArgs(card), ["keek", "session", "stop", "2", "--id", "admin_09-14-03"])
+})
+
+test("dismiss runs keek session dismiss with the slot and the session id", () => {
+  assert.deepStrictEqual(M.dismissArgs(card), ["keek", "session", "dismiss", "2", "--id", "admin_09-14-03"])
+})
+
+test("a failed verb shows its first line, or says keek could not run", () => {
+  assert.strictEqual(M.failureLine("\nSession 2 is now docs, not the one you meant. Nothing was stopped.\n"), "Session 2 is now docs, not the one you meant. Nothing was stopped.")
+  assert.strictEqual(M.failureLine("  first  \nsecond\n"), "first")
+  assert.strictEqual(M.failureLine(""), "keek could not be run, so nothing changed. Check that keek is on the shell's PATH.")
+  assert.strictEqual(M.failureLine(" \n\n"), M.failureLine(""))
+  assert.strictEqual(M.failureLine(undefined), M.failureLine(""))
+})
+
+// Waiting for a place
+
+const waitingText = '{"version":1,"sessions":[{"n":1,"id":"a","project":"a","state":"working"}],"waiting":[{"id":3,"project":"reports","branch":"feat/71-csv-export","waiting_since":"2026-12-07T10:00:00Z"}]}'
+
+test("a bar state with a waiting list yields one entry per open waiting", () => {
+  assert.deepStrictEqual(M.parseWaiting(waitingText).map(w => [w.id, w.project, w.branch]), [["3", "reports", "feat/71-csv-export"]])
+})
+
+test("a waiting entry carries the time it began waiting", () => {
+  assert.strictEqual(M.parseWaiting(waitingText)[0].waitingSince, Date.parse("2026-12-07T10:00:00Z"))
+})
+
+test("a bar state without a waiting list has nothing waiting", () => {
+  assert.deepStrictEqual(M.parseWaiting('{"version":1,"sessions":[]}'), [])
+})
+
+test("a waiting list of an unknown version is ignored", () => {
+  assert.deepStrictEqual(M.parseWaiting('{"version":2,"waiting":[{"id":3}]}'), [])
+})
+
+test("an unreadable bar state has nothing waiting", () => {
+  assert.deepStrictEqual(M.parseWaiting("not json"), [])
+})
+
+test("a waiting entry without an id is skipped and a null branch reads as empty", () => {
+  const text = '{"version":1,"sessions":[],"waiting":[{"project":"x"},{"id":"4","project":"y","branch":null,"waiting_since":"2026-12-07T10:00:00Z"}]}'
+  assert.deepStrictEqual(M.parseWaiting(text).map(w => [w.id, w.branch]), [["4", ""]])
+})
+
+test("the header counts running sessions beside the ones waiting", () => {
+  assert.strictEqual(M.headerLabel(new Array(4).fill({ state: "working" }), [{}]), "4 running · 1 waiting")
+})
+
+test("the header counts sessions alone when none is waiting", () => {
+  assert.strictEqual(M.headerLabel([{ state: "working" }, { state: "ended" }], []), "2 sessions")
+})
+
+test("the header leaves ended sessions out of the running count", () => {
+  assert.strictEqual(M.headerLabel([{ state: "working" }, { state: "ended" }], [{}, {}]), "1 running · 2 waiting")
+})
+
+test("the cancel button names its action and the project", () => {
+  assert.strictEqual(M.cancelLabel("reports"), "Cancel reports")
+})
+
+test("cancel runs keek session cancel-wait with the waiting id", () => {
+  assert.deepStrictEqual(M.cancelWaitArgs({ id: "3" }), ["keek", "session", "cancel-wait", "3"])
+})
+
+test("the waiting section is titled and explained", () => {
+  assert.strictEqual(M.WAITING_TITLE, "Waiting for a place")
+  assert.strictEqual(M.WAITING_DETAIL, "Opens in the first place that frees up. Its agent is told it is waiting.")
+})
+
 if (failed) { console.log(failed + " failed"); process.exit(1) }

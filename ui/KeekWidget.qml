@@ -17,6 +17,7 @@ BarWidget {
   readonly property string keekDir: runtimeDir !== "" ? runtimeDir + "/keek" : ""
 
   property var sessions: []
+  property var waiting: []
   property var previousWorkspace: null
   property var shownBinds: Model.bindsShown(null)
   property bool keekDirExists: false
@@ -111,8 +112,14 @@ BarWidget {
     watchChanges: true
     printErrors: false
     onFileChanged: reload()
-    onLoaded: root.sessions = Model.parseBarState(barFile.text())
-    onLoadFailed: root.sessions = []
+    onLoaded: {
+      root.sessions = Model.parseBarState(barFile.text())
+      root.waiting = Model.parseWaiting(barFile.text())
+    }
+    onLoadFailed: {
+      root.sessions = []
+      root.waiting = []
+    }
   }
 
   Process {
@@ -248,6 +255,7 @@ BarWidget {
     owner: root
     open: root.popupWanted && root.shown
     sessions: root.sessions
+    waiting: root.waiting
     buttonState: root.buttonState
     shownBinds: root.shownBinds
     onKeek: root.onKeek

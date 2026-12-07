@@ -27,7 +27,21 @@ Quickshell gives a test no way to read a widget's state, so a person runs these 
 - [ ] **Hover list: dismiss.** Move the pointer from the button into the list: it stays open. Move it off both: it closes within a fraction of a second.
 - [ ] **Shortcuts follow the binds.** On `keek`, remove the Super+Ctrl+Alt+3 bind and reload Hyprland. Its keys disappear from row 3 without a shell restart.
 - [ ] **Toast icon.** Raise a Help Request. The notification shows the keek logo in its icon slot, not a letter or the default glyph.
-- [ ] **Accessibility.** With a screen reader or an accessibility inspector, the button reads "keek, 2 sessions. Show the keek workspace." off keek, "Go back to the previous workspace." on keek, and "keek, 2 sessions, one needs you. Show it." during a Help Request.
+- [ ] **Close button: placement.** Hover the button. Each card has an X at its top right, centred on the card's first row, with the elapsed time to its left. Hover the X: a faint square appears behind it.
+- [ ] **Close button: dismiss.** Let a session end, then click the X on its card. The card disappears at once with no question, and its dot leaves the button.
+- [ ] **Close button: stop asks first.** Click the X on a running card. The card turns into "Stop <project>?" with "The Verifier stops now and keek files the session as Incomplete, with its video so far. Its coding agent gets no Verdict.", and the buttons Keep running and Stop session. Its border is the popup's border colour.
+- [ ] **Close button: Keep running.** Click Keep running. The card comes back as it was and the session keeps running.
+- [ ] **Close button: Stop session.** Ask again and click Stop session. The session ends as Incomplete: its card shows the ended state and its Verdict Report says the developer stopped it from the bar.
+- [ ] **Close button: opening.** Open a session and click its X while it is still opening. The confirm reads "Stop <project>?" and "It hasn't started recording, so nothing is filed." Stop it: no Verdict Report is filed.
+- [ ] **Close button: failure.** Close the list, close session 2 on keek and open another so slot 2 changes hands, then in a terminal run `keek session stop 2 --id <the old id>`: it prints "Session 2 is now <project>, not the one you meant. Nothing was stopped." In the list, the same line shows in a card when keek refuses its verb, and stays until the list closes.
+- [ ] **Close button: keek missing.** Start the shell with a `PATH` that lacks keek and click an X. The card reads "keek could not be run, so nothing changed. Check that keek is on the shell's PATH."
+- [ ] **Close button: Takeover.** During a Takeover the rows are dimmed and inert, but the X still stops or dismisses its card.
+- [ ] **Waiting: header.** Have four sessions running, then open a fifth. The list header reads "4 running · 1 waiting".
+- [ ] **Waiting: card.** Under the sessions, the list shows "Waiting for a place" and a card with a dashed outline and no fill. It has an outlined cursor glyph, the Project, the branch and an elapsed time that counts up. Beneath them it reads "Opens in the first place that frees up. Its agent is told it is waiting."
+- [ ] **Waiting: cancel.** Click the X on the waiting card. The card disappears at once with no question, the header drops the waiting count, and the coding agent's `open_session` returns "The developer cancelled this verification from the keek bar. Don't open it again; report that the change was not verified."
+- [ ] **Waiting: opens.** Open a fifth session again, let a running session end and dismiss its card. The waiting card leaves the list and the new session takes the first place that freed up.
+- [ ] **Waiting: Takeover.** During a Takeover the waiting card is not dimmed, and its X still cancels the wait.
+- [ ] **Accessibility.** With a screen reader or an accessibility inspector, the button reads "keek, 2 sessions. Show the keek workspace." off keek, "Go back to the previous workspace." on keek, and "keek, 2 sessions, one needs you. Show it." during a Help Request. Each card's close button reads "Stop <project>", or "Dismiss <project>" on an ended card, and the confirm's buttons read "Keep running" and "Stop session". A waiting card's X reads "Cancel <project>".
 - [ ] **Shell start before keek.** Log in fresh, so `$XDG_RUNTIME_DIR/keek` doesn't exist yet, and open a session before anything else starts keek. The button appears without a shell restart.
 
 ## After
