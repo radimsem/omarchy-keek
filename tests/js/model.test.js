@@ -36,7 +36,7 @@ test("a bar state with sessions yields one entry per session", () => {
   assert.strictEqual(sessions[0].openedAt, Date.parse("2026-11-26T09:14:03Z"))
 })
 
-test("an empty, unreadable or unknown-version bar state hides the widget", () => {
+test("an empty, unreadable or unknown-version bar state lists no sessions", () => {
   assert.deepStrictEqual(M.parseBarState(""), [])
   assert.deepStrictEqual(M.parseBarState("{\"version\": 1, \"sess"), [])
   assert.deepStrictEqual(M.parseBarState(barJson([])), [])

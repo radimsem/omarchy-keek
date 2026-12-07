@@ -21,3 +21,4 @@ jobs:
         with:
           node-version: 24
       - run: node tests/js/model.test.js
+      - run: node tests/js/history.test.js
