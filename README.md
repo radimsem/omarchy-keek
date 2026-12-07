@@ -22,11 +22,18 @@ The images are drawn from the widget's design, on Omarchy's Cumulus theme. The w
 
 Hover the button to list each session: Project, branch, elapsed time, state, Checks and its Super+Ctrl+Alt key. Click a row to show that session on keek.
 
-While you are in control of a session (a Takeover, running or paused), the button and the list do nothing until you press Done, and the list's rows dim.
+Each card has a close button at its top right:
+
+- On an ended card it dismisses the card at once, as dismissing it on keek does.
+- On any other card it asks first, in place of the card. Stop session stops the Verifier, and keek files the session as Incomplete with its video so far. Its coding agent gets no Verdict. A session that is still opening has recorded nothing, so stopping it files nothing. Keep running puts the card back.
+
+The widget runs `keek session stop` or `keek session dismiss` with the card's number and session id, so a card whose slot has meanwhile gone to another session changes nothing. When keek refuses, the card shows keek's reason until the list closes. When keek can't be run at all, the card says so.
+
+While you are in control of a session (a Takeover, running or paused), the button and the list do nothing until you press Done, and the list's rows dim. The close buttons still work.
 
 ## Install
 
-You need Omarchy 4 with the Quickshell bar, and keek, whose daemon publishes the state this widget reads. The session keys need keek 0.3.0 or later.
+You need Omarchy 4 with the Quickshell bar, and keek, whose daemon publishes the state this widget reads. The session keys need keek 0.3.0 or later. The close button needs a keek with the `keek session` command, on the shell's `PATH`.
 
 ```sh
 omarchy plugin add https://github.com/radimsem/omarchy-keek --enable
@@ -59,7 +66,7 @@ The widget reads your binds when the shell starts and each time Hyprland reloads
 keek's daemon writes `$XDG_RUNTIME_DIR/keek/bar.json` when a session opens, changes state, ends or is closed, and on each Action, Check mark and change of focus. The widget watches the file and redraws when it changes. It never polls.
 
 - keek writes a temporary file and renames it over the old one, so the widget never reads half a file.
-- An ended session keeps its entry until you dismiss its card on keek. keek removes the file when no session is left.
+- An ended session keeps its entry until you dismiss its card, on keek or from the list. keek removes the file when no session is left.
 - The file holds a schema `version` and one entry per session. This widget reads version 1, and hides itself when it finds no file, no sessions or a version it doesn't know. keek documents the fields in its `docs/viewer.md`, under Bar Widget.
 
 To know where to go back to, the widget records each workspace that gains focus, on any monitor. It skips `keek`, `keek-rail` and special workspaces, so going back never lands on the rail. If it has recorded none, for example after the shell restarts on `keek`, going back lands on workspace 1.

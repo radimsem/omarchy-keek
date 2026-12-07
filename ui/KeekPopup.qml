@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell.Io
 import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
@@ -16,6 +17,9 @@ PopupCard {
   property var previousWorkspace: null
   property string fontFamily: Style.font.family
   property real now: Date.now()
+  property string confirmId: ""
+  // Failure lines keyed by session id, shown until the list closes.
+  property var failures: ({})
 
   readonly property bool inert: buttonState === "takeover"
   readonly property color textColor: Commons.Color.popups.text
@@ -37,6 +41,62 @@ PopupCard {
     triggeredOnStart: true
     running: root.visible
     onTriggered: root.now = Date.now()
+  }
+
+  property Process verb: Process {
+    property string verbFor: ""
+    property bool began: false
+    stderr: StdioCollector {}
+    onStarted: began = true
+    // A binary that can't be found never starts, so it never exits either.
+    onRunningChanged: if (!running && !began) root.verbFailed(verbFor, "")
+    onExited: function(exitCode, exitStatus) {
+      if (exitCode === 0) root.settle(verbFor)
+      else root.verbFailed(verbFor, root.verb.stderr.text)
+    }
+  }
+
+  function runVerb(args, id) {
+    root.verb.verbFor = id
+    root.verb.began = false
+    root.verb.command = args
+    root.verb.running = true
+  }
+
+  function verbFailed(id, stderrText) {
+    if (!root.open) return
+    var next = Object.assign({}, root.failures)
+    next[id] = Model.failureLine(stderrText)
+    root.failures = next
+    root.settle(id)
+  }
+
+  function settle(id) {
+    if (root.confirmId === id) root.confirmId = ""
+  }
+
+  // An ended card goes at once; any other asks first.
+  function closeSession(session) {
+    if (root.verb.running) return
+    var next = Object.assign({}, root.failures)
+    delete next[session.id]
+    root.failures = next
+    if (Model.closeKind(session.state) === "dismiss") root.runVerb(Model.dismissArgs(session), session.id)
+    else root.confirmId = session.id
+  }
+
+  function stopSession(session) {
+    if (!root.verb.running) root.runVerb(Model.stopArgs(session), session.id)
+  }
+
+  // Once Stop session has run, the stop can't be taken back.
+  function keepSession() {
+    if (!root.verb.running) root.confirmId = ""
+  }
+
+  onOpenChanged: if (!open) {
+    root.confirmId = ""
+    root.failures = ({})
   }
 
   Column {
@@ -115,6 +175,7 @@ PopupCard {
         model: root.sessions
 
         KeekSessionCard {
+          id: sessionCard
           width: parent.width
           inert: root.inert
           shownBinds: root.shownBinds
@@ -124,7 +185,12 @@ PopupCard {
           textColor: root.textColor
           muted: root.muted
           keyEdge: root.keyEdge
+          confirming: root.confirmId !== "" && root.confirmId === sessionCard.modelData.id
+          failure: root.failures[sessionCard.modelData.id] || ""
           onClicked: function(n) { root.sessionClicked(n) }
+          onCloseRequested: root.closeSession(sessionCard.modelData)
+          onStopRequested: root.stopSession(sessionCard.modelData)
+          onKeepRequested: root.keepSession()
         }
       }
     }

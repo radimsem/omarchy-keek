@@ -17,33 +17,46 @@ Rectangle {
   property color textColor
   property color muted
   property color keyEdge
+  property bool confirming: false
+  property string failure: ""
 
   signal clicked(int n)
+  signal closeRequested()
+  signal stopRequested()
+  signal keepRequested()
 
   readonly property bool needs: modelData.state === "needs_you"
   readonly property var ticks: Model.ticks(modelData.checks, modelData.state)
+  // The confirm and a failure line take the card's place, so the row stops taking clicks.
+  readonly property bool asking: confirming || failure !== ""
+  // During a Takeover the row dims and takes no clicks, but its close button still works.
+  readonly property real dim: inert ? 0.45 : 1
 
-  implicitHeight: rowColumn.implicitHeight + Style.space(24)
+  implicitHeight: asking ? askBlock.implicitHeight : rowColumn.implicitHeight + Style.space(24)
   radius: Style.space(6)
-  color: Util.alpha(card.textColor, rowMouse.containsMouse && !card.inert ? 0.08 : (needs ? 0.06 : 0.03))
+  color: asking ? Util.alpha(card.textColor, 0.08)
+    : Util.alpha(card.textColor, (rowMouse.containsMouse && !card.inert ? 0.08 : (needs ? 0.06 : 0.03)) * card.dim)
   border.width: 1
-  border.color: needs ? "#fba35e" : Util.alpha(Commons.Color.popups.border, 0.35)
-  opacity: card.inert ? 0.45 : 1
+  border.color: asking ? Commons.Color.popups.border
+    : (needs ? Util.alpha("#fba35e", card.dim) : Util.alpha(Commons.Color.popups.border, 0.35 * card.dim))
 
-  Accessible.role: Accessible.Button
-  Accessible.name: "Show " + modelData.project
-  Accessible.onPressAction: if (!card.inert) card.clicked(modelData.n)
+  Accessible.role: asking ? Accessible.Grouping : Accessible.Button
+  Accessible.name: confirming ? Model.confirmTitle(modelData.project) : (asking ? card.failure : "Show " + modelData.project)
+  Accessible.onPressAction: if (!card.inert && !card.asking) card.clicked(modelData.n)
 
   Column {
     id: rowColumn
+    visible: !card.asking
+    opacity: card.dim
     anchors.left: parent.left
     anchors.right: parent.right
     anchors.verticalCenter: parent.verticalCenter
     anchors.leftMargin: Style.space(14)
-    anchors.rightMargin: Style.space(14)
+    anchors.rightMargin: Style.space(52)
     spacing: Style.space(9)
 
     Item {
+      id: firstRow
       width: parent.width
       implicitHeight: Math.max(project.implicitHeight, elapsedText.implicitHeight)
 
@@ -247,9 +260,121 @@ Rectangle {
   MouseArea {
     id: rowMouse
     anchors.fill: parent
-    enabled: !card.inert
+    enabled: !card.inert && !card.asking
     hoverEnabled: true
     cursorShape: Qt.PointingHandCursor
     onClicked: card.clicked(card.modelData.n)
+  }
+
+  // Anchors reach only siblings, so the button centres on the first row by position.
+  KeekCloseButton {
+    visible: card.modelData.id !== "" && !card.asking
+    anchors.right: parent.right
+    anchors.rightMargin: Style.space(8)
+    y: rowColumn.y + firstRow.y + (firstRow.height - height) / 2
+    textColor: card.textColor
+    name: Model.closeLabel(card.modelData)
+    onActivated: card.closeRequested()
+  }
+
+  Column {
+    id: askBlock
+    visible: card.asking
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.top: parent.top
+    padding: Style.space(14)
+    spacing: Style.space(12)
+
+    Text {
+      visible: card.confirming && card.failure === ""
+      width: parent.width - parent.leftPadding - parent.rightPadding
+      text: Model.confirmTitle(card.modelData.project)
+      textFormat: Text.PlainText
+      elide: Text.ElideRight
+      color: card.textColor
+      font.family: card.fontFamily
+      font.pixelSize: Style.font.subtitle
+      font.bold: true
+    }
+
+    Text {
+      width: parent.width - parent.leftPadding - parent.rightPadding
+      text: card.failure !== "" ? card.failure : Model.confirmBody(card.modelData.state)
+      textFormat: Text.PlainText
+      wrapMode: Text.Wrap
+      lineHeightMode: Text.FixedHeight
+      lineHeight: Style.space(18)
+      color: card.textColor
+      font.family: card.fontFamily
+      font.pixelSize: Style.font.body
+    }
+
+    Row {
+      visible: card.confirming && card.failure === ""
+      anchors.right: parent.right
+      anchors.rightMargin: parent.rightPadding
+      spacing: Style.space(8)
+
+      Rectangle {
+        implicitWidth: keepText.implicitWidth + Style.space(28)
+        implicitHeight: Style.space(36)
+        radius: Style.space(8)
+        color: Util.alpha(card.textColor, keepMouse.containsMouse ? 0.10 : 0.04)
+        border.width: 1
+        border.color: Util.alpha(card.textColor, 0.4)
+        Accessible.role: Accessible.Button
+        Accessible.name: keepText.text
+        Accessible.onPressAction: card.keepRequested()
+
+        Text {
+          id: keepText
+          anchors.centerIn: parent
+          text: "Keep running"
+          textFormat: Text.PlainText
+          color: card.textColor
+          font.family: card.fontFamily
+          font.pixelSize: Style.font.body
+          font.bold: true
+        }
+
+        MouseArea {
+          id: keepMouse
+          anchors.fill: parent
+          hoverEnabled: true
+          cursorShape: Qt.PointingHandCursor
+          onClicked: card.keepRequested()
+        }
+      }
+
+      Rectangle {
+        implicitWidth: stopText.implicitWidth + Style.space(28)
+        implicitHeight: Style.space(36)
+        radius: Style.space(8)
+        color: stopMouse.containsMouse ? Qt.lighter(card.textColor, 1.06) : card.textColor
+        Accessible.role: Accessible.Button
+        Accessible.name: stopText.text
+        Accessible.onPressAction: card.stopRequested()
+
+        Text {
+          id: stopText
+          anchors.centerIn: parent
+          text: "Stop session"
+          textFormat: Text.PlainText
+          color: "#0f2d42"
+          font.family: card.fontFamily
+          font.pixelSize: Style.font.body
+          font.bold: true
+        }
+
+        MouseArea {
+          id: stopMouse
+          anchors.fill: parent
+          hoverEnabled: true
+          cursorShape: Qt.PointingHandCursor
+          onClicked: card.stopRequested()
+        }
+      }
+    }
   }
 }

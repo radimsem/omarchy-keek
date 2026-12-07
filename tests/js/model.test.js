@@ -233,4 +233,52 @@ test("the list footer says where the button goes", () => {
   assert.strictEqual(M.footerText("takeover", null), "Sessions unlock when you press Done.")
 })
 
+// Closing a session
+
+const card = { n: 2, id: "admin_09-14-03", project: "admin", state: "working" }
+
+test("a session keeps its id, or an empty one when keek sends none", () => {
+  assert.strictEqual(M.parseBarState('{"version":1,"sessions":[{"n":2,"id":"admin_09-14-03","project":"admin"}]}')[0].id, "admin_09-14-03")
+  assert.strictEqual(M.parseBarState('{"version":1,"sessions":[{"n":2,"project":"admin"}]}')[0].id, "")
+  assert.strictEqual(M.parseBarState('{"version":1,"sessions":[{"n":2,"id":7,"project":"admin"}]}')[0].id, "")
+})
+
+test("an ended card is dismissed, every other card is stopped", () => {
+  assert.strictEqual(M.closeKind("ended"), "dismiss")
+  assert.strictEqual(M.closeKind("needs_you"), "stop")
+  assert.strictEqual(M.closeKind("opening"), "stop")
+  assert.strictEqual(M.closeKind("takeover"), "stop")
+})
+
+test("the close button names its action and the project", () => {
+  assert.strictEqual(M.closeLabel(card), "Stop admin")
+  assert.strictEqual(M.closeLabel({ ...card, state: "ended" }), "Dismiss admin")
+})
+
+test("the confirm asks to stop the project", () => {
+  assert.strictEqual(M.confirmTitle("admin"), "Stop admin?")
+})
+
+test("the confirm body says what a stop files", () => {
+  assert.strictEqual(M.confirmBody("working"), "The Verifier stops now and keek files the session as Incomplete, with its video so far. Its coding agent gets no Verdict.")
+  assert.strictEqual(M.confirmBody("needs_you"), M.confirmBody("working"))
+  assert.strictEqual(M.confirmBody("opening"), "It hasn't started recording, so nothing is filed.")
+})
+
+test("stop runs keek session stop with the slot and the session id", () => {
+  assert.deepStrictEqual(M.stopArgs(card), ["keek", "session", "stop", "2", "--id", "admin_09-14-03"])
+})
+
+test("dismiss runs keek session dismiss with the slot and the session id", () => {
+  assert.deepStrictEqual(M.dismissArgs(card), ["keek", "session", "dismiss", "2", "--id", "admin_09-14-03"])
+})
+
+test("a failed verb shows its first line, or says keek could not run", () => {
+  assert.strictEqual(M.failureLine("\nSession 2 is now docs, not the one you meant. Nothing was stopped.\n"), "Session 2 is now docs, not the one you meant. Nothing was stopped.")
+  assert.strictEqual(M.failureLine("  first  \nsecond\n"), "first")
+  assert.strictEqual(M.failureLine(""), "keek could not be run, so nothing changed. Check that keek is on the shell's PATH.")
+  assert.strictEqual(M.failureLine(" \n\n"), M.failureLine(""))
+  assert.strictEqual(M.failureLine(undefined), M.failureLine(""))
+})
+
 if (failed) { console.log(failed + " failed"); process.exit(1) }
