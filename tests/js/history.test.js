@@ -79,6 +79,12 @@ test("a names-only entry has no branch and no ran time", () => {
   assert.deepStrictEqual([e.kind, e.branch, e.ranMs], ["names_only", "", null])
 })
 
+test("a names-only entry shows the branch keek read from its report", () => {
+  const record = { kind: "names_only", branch: "fix/128-laptop-widths" }
+  const e = parsed([entry("2026-12-07", "pass", record)])[0]
+  assert.deepStrictEqual([e.kind, e.branch, e.ranMs], ["names_only", "fix/128-laptop-widths", null])
+})
+
 test("play video takes the verification video, else the raw recording", () => {
   const both = parsed([full("2026-12-07", "pass", 1000, { evidence: evidence("/v/verification.mp4", "/v/raw.mp4") })])[0]
   const rawOnly = parsed([full("2026-12-07", "pass", 1000, { evidence: evidence(null, "/v/raw.mp4") })])[0]

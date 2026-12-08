@@ -38,7 +38,7 @@ While you are in control of a session (a Takeover, running or paused), the butto
 
 ## History
 
-The History tab lists the 10 newest sessions keek filed, from any day, grouped under Today, Yesterday or the date. Each row shows the Verdict, the Project, the branch and how long the session ran. A session whose Session Timeline keek can't read shows "Timeline unreadable", and one filed before keek kept that record shows its Verdict alone.
+The History tab lists the 10 newest sessions keek filed, from any day, grouped under Today, Yesterday or the date. Each row shows the Verdict, the Project, the branch and how long the session ran. A session whose Session Timeline keek can't read shows "Timeline unreadable", and one filed before keek kept that record shows its Verdict and the branch its Verdict Report names.
 
 - **Play video** opens the Verification Video, or the Raw Recording when there is none, with `xdg-open`. A session with neither has no Play video button.
 - **Open folder** opens the session's Evidence folder.
