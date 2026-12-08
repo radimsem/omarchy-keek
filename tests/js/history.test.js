@@ -93,7 +93,7 @@ test("an unreadable session opens its folder only", () => {
   assert.strictEqual(e.video, null)
   assert.strictEqual(e.folder, "/home/u/Videos/keek/billing/2026-12-07")
   const rows = M.historyRows([e], TODAY)
-  assert.strictEqual(rows[1].detail, " · Report unreadable")
+  assert.strictEqual(rows[1].detail, " · Timeline unreadable")
 })
 
 test("a names-only entry shows no detail", () => {
