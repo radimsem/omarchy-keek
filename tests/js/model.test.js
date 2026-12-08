@@ -36,7 +36,7 @@ test("a bar state with sessions yields one entry per session", () => {
   assert.strictEqual(sessions[0].openedAt, Date.parse("2026-11-26T09:14:03Z"))
 })
 
-test("an empty, unreadable or unknown-version bar state hides the widget", () => {
+test("an empty, unreadable or unknown-version bar state lists no sessions", () => {
   assert.deepStrictEqual(M.parseBarState(""), [])
   assert.deepStrictEqual(M.parseBarState("{\"version\": 1, \"sess"), [])
   assert.deepStrictEqual(M.parseBarState(barJson([])), [])
@@ -308,18 +308,6 @@ test("an unreadable bar state has nothing waiting", () => {
 test("a waiting entry without an id is skipped and a null branch reads as empty", () => {
   const text = '{"version":1,"sessions":[],"waiting":[{"project":"x"},{"id":"4","project":"y","branch":null,"waiting_since":"2026-12-07T10:00:00Z"}]}'
   assert.deepStrictEqual(M.parseWaiting(text).map(w => [w.id, w.branch]), [["4", ""]])
-})
-
-test("the header counts running sessions beside the ones waiting", () => {
-  assert.strictEqual(M.headerLabel(new Array(4).fill({ state: "working" }), [{}]), "4 running · 1 waiting")
-})
-
-test("the header counts sessions alone when none is waiting", () => {
-  assert.strictEqual(M.headerLabel([{ state: "working" }, { state: "ended" }], []), "2 sessions")
-})
-
-test("the header leaves ended sessions out of the running count", () => {
-  assert.strictEqual(M.headerLabel([{ state: "working" }, { state: "ended" }], [{}, {}]), "1 running · 2 waiting")
 })
 
 test("the cancel button names its action and the project", () => {

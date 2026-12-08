@@ -22,8 +22,8 @@ BarWidget {
   property var shownBinds: Model.bindsShown(null)
   property bool keekDirExists: false
   property bool popupWanted: false
-
-  readonly property bool shown: sessions.length > 0
+  // Read once at shell start: a keek installed later shows from the next start.
+  property bool keekInstalled: false
   readonly property var focusedWorkspace: Hyprland.focusedWorkspace
   readonly property string focusedName: focusedWorkspace ? String(focusedWorkspace.name || "") : ""
   readonly property int focusedId: focusedWorkspace ? focusedWorkspace.id : 0
@@ -31,15 +31,17 @@ BarWidget {
   readonly property string buttonState: Model.buttonState(sessions, onKeek)
   readonly property bool needs: buttonState === "needs"
   readonly property bool inert: buttonState === "takeover"
+  readonly property bool empty: buttonState === "none"
   readonly property var dots: Model.dots(sessions)
 
   readonly property color barForeground: bar ? bar.barForeground : Commons.Color.foreground
   readonly property color foreground: needs ? "#0f2d42" : barForeground
   readonly property color pillColor: needs ? "#fba35e"
+    : empty ? "transparent"
     : Util.alpha(barForeground, buttonState === "idle" ? 0.07 : 0.16)
 
-  visible: shown
-  implicitWidth: shown ? button.implicitWidth : 0
+  visible: keekInstalled
+  implicitWidth: keekInstalled ? button.implicitWidth : 0
   implicitHeight: barSize
 
   function run(dispatches) {
@@ -49,7 +51,12 @@ BarWidget {
     else Quickshell.execDetached(["bash", "-c", command])
   }
 
+  // With no sessions there is nothing to switch to, so a click toggles the list on History.
   function activate() {
+    if (root.empty) {
+      root.popupWanted = !root.popupWanted
+      return
+    }
     root.popupWanted = false
     root.run(Model.buttonDispatches(root.sessions, root.onKeek, root.previousWorkspace))
   }
@@ -64,7 +71,7 @@ BarWidget {
   function hoverChanged() {
     if (button.tooltipHovered) {
       hideTimer.stop()
-      if (!root.popupWanted) showTimer.restart()
+      if (!root.popupWanted && !root.empty) showTimer.restart()
     } else {
       showTimer.stop()
       hideTimer.restart()
@@ -85,6 +92,13 @@ BarWidget {
   Component.onCompleted: {
     recordFocused()
     bindsProc.running = true
+    installedProc.running = true
+  }
+
+  Process {
+    id: installedProc
+    command: ["sh", "-c", "command -v keek"]
+    onExited: function(exitCode, exitStatus) { root.keekInstalled = exitCode === 0 }
   }
 
   // A watch on bar.json only takes while its folder exists. The runtime folder
@@ -138,8 +152,6 @@ BarWidget {
     }
   }
 
-  onShownChanged: if (!shown) root.popupWanted = false
-
   Timer {
     id: showTimer
     interval: 300
@@ -158,7 +170,8 @@ BarWidget {
     bar: root.bar
     anchors.centerIn: parent
     labelVisible: false
-    hasVisualContent: root.shown
+    hasVisualContent: root.keekInstalled
+    dimmed: root.empty
     pressable: !root.inert
     fixedWidth: root.vertical ? root.barSize : pill.width
     fixedHeight: root.vertical ? pill.height + Style.space(6) : root.barSize
@@ -195,7 +208,7 @@ BarWidget {
         KeekGlyph {
           width: Style.space(12)
           height: Style.space(12)
-          fill: root.buttonState === "idle" ? "transparent" : root.foreground
+          fill: root.buttonState === "idle" || root.empty ? "transparent" : root.foreground
           stroke: root.foreground
         }
 
@@ -211,6 +224,7 @@ BarWidget {
         }
 
         Grid {
+          visible: root.dots.length > 0
           columns: root.vertical ? 1 : Math.max(1, root.dots.length)
           spacing: Style.space(1)
 
@@ -253,7 +267,8 @@ BarWidget {
     anchorItem: button
     bar: popupBar
     owner: root
-    open: root.popupWanted && root.shown
+    open: root.popupWanted && root.keekInstalled
+    startTab: root.empty ? "history" : "open"
     sessions: root.sessions
     waiting: root.waiting
     buttonState: root.buttonState
@@ -266,5 +281,9 @@ BarWidget {
       else hideTimer.restart()
     }
     onSessionClicked: function(n) { root.showSession(n) }
+    onFullHistoryRequested: {
+      root.popupWanted = false
+      Quickshell.execDetached(["keek", "history"])
+    }
   }
 }
