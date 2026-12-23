@@ -156,7 +156,7 @@ test("with no sessions the button is dimmed and a click switches nothing", () =>
   assert.strictEqual(M.buttonState([], true), "none")
   assert.deepStrictEqual(M.buttonDispatches([], false, null), [])
   assert.deepStrictEqual(M.buttonDispatches([], true, M.recordWorkspace(null, 3, "3")), [])
-  assert.strictEqual(M.ariaLabel("none", 0), "keek, no sessions open. Show history.")
+  assert.strictEqual(M.ariaLabel("none", 0), "keek, no sessions open. Click to show history.")
 })
 
 test("an empty or missing Bar State leaves the button without sessions", () => {

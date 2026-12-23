@@ -32,9 +32,10 @@ PopupCard {
   readonly property color keyEdge: Util.alpha(textColor, 0.4)
 
   signal sessionClicked(int n)
+  signal workspaceRequested()
   signal fullHistoryRequested()
 
-  triggerMode: "hover"
+  triggerMode: "click"
   padding: Style.space(16)
   contentWidth: root.fittedContentWidth(Style.space(560))
   contentHeight: root.fittedContentHeight(column.implicitHeight)
@@ -135,7 +136,7 @@ PopupCard {
     spacing: Style.space(12)
     // The card is a window, which takes no Accessible properties, so its content names it.
     Accessible.role: Accessible.Dialog
-    Accessible.name: "keek sessions"
+    Accessible.name: "Sessions"
 
     Item {
       width: parent.width
@@ -258,11 +259,45 @@ PopupCard {
       }
     }
 
+    Rectangle {
+      visible: root.tab === "open" && root.sessions.length > 0
+      width: parent.width
+      height: Style.space(40)
+      radius: Style.space(8)
+      opacity: root.inert ? 0.45 : 1
+      color: Util.alpha(root.textColor, !root.inert && workspaceMouse.containsMouse ? 0.12 : 0.06)
+      border.width: 1
+      border.color: root.keyEdge
+      Accessible.role: Accessible.Button
+      Accessible.name: workspaceText.text
+      Accessible.onPressAction: if (!root.inert) root.workspaceRequested()
+
+      Text {
+        id: workspaceText
+        anchors.centerIn: parent
+        text: Model.workspaceButtonLabel(root.onKeek, root.previousWorkspace)
+        textFormat: Text.PlainText
+        color: root.textColor
+        font.family: root.fontFamily
+        font.pixelSize: Style.font.body
+        font.bold: true
+      }
+
+      MouseArea {
+        id: workspaceMouse
+        anchors.fill: parent
+        enabled: !root.inert
+        hoverEnabled: true
+        cursorShape: Qt.PointingHandCursor
+        onClicked: root.workspaceRequested()
+      }
+    }
+
     Text {
       visible: root.tab === "open" && root.sessions.length > 0
       width: parent.width - Style.space(8)
       x: Style.space(4)
-      text: Model.footerText(root.buttonState, root.previousWorkspace)
+      text: Model.footerText(root.buttonState)
       textFormat: Text.PlainText
       wrapMode: Text.WordWrap
       lineHeight: 1.6

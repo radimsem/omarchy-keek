@@ -195,11 +195,11 @@ test("unreadable binds show no shortcut", () => {
 
 // Copy and marks
 
-test("the button label names the count and the needs-you state", () => {
-  assert.strictEqual(M.ariaLabel("idle", 1), "keek, 1 session. Show the keek workspace.")
-  assert.strictEqual(M.ariaLabel("here", 3), "keek, 3 sessions. Go back to the previous workspace.")
-  assert.strictEqual(M.ariaLabel("needs", 2), "keek, 2 sessions, one needs you. Show it.")
-  assert.strictEqual(M.ariaLabel("takeover", 2), "keek, 2 sessions. You are in control until you press Done.")
+test("the button label names the count, click action and right-click action", () => {
+  assert.strictEqual(M.ariaLabel("idle", 1), "keek, 1 session. Click to show sessions. Right-click to go to their workspace.")
+  assert.strictEqual(M.ariaLabel("here", 3), "keek, 3 sessions. Click to show sessions. Right-click to go back to the previous workspace.")
+  assert.strictEqual(M.ariaLabel("needs", 2), "keek, 2 sessions, one needs you. Click to show sessions. Right-click to show it.")
+  assert.strictEqual(M.ariaLabel("takeover", 2), "keek, 2 sessions. Click to show sessions. You are in control until you press Done.")
 })
 
 test("dots ring every waiting session in white and mark ended ones", () => {
@@ -223,14 +223,32 @@ test("ticks mark the first unmarked Check only while the Verifier works", () => 
   assert.strictEqual(M.checksMarked("pf-s-"), 3)
 })
 
-test("the list footer says where the button goes", () => {
-  assert.strictEqual(M.footerText("idle", M.recordWorkspace(null, 1, "1")),
-    "Click a session to show it on keek. On keek, click the button again to go back to workspace 1.")
-  assert.strictEqual(M.footerText("here", null),
-    "Click a session to show it on keek. On keek, click the button again to go back to workspace 1.")
-  assert.strictEqual(M.footerText("needs", null),
-    "Click a session to show it on keek. Click the button to show the session that needs you.")
-  assert.strictEqual(M.footerText("takeover", null), "Sessions unlock when you press Done.")
+test("the list footer describes right-click workspace switching without naming keek", () => {
+  assert.strictEqual(M.footerText("idle"),
+    "Click a session to show it. Right-click the bar button to go to its workspace and back.")
+  assert.strictEqual(M.footerText("here"),
+    "Click a session to show it. Right-click the bar button to go to its workspace and back.")
+  assert.strictEqual(M.footerText("needs"),
+    "Click a session to show it. Right-click the bar button to show the session that needs you.")
+  assert.strictEqual(M.footerText("takeover"), "Sessions unlock when you press Done.")
+})
+
+test("the workspace button reads Go to workspace or Back to the recorded workspace", () => {
+  assert.strictEqual(M.workspaceButtonLabel(false, null), "Go to workspace")
+  assert.strictEqual(M.workspaceButtonLabel(false, M.recordWorkspace(null, 3, "3")), "Go to workspace")
+  assert.strictEqual(M.workspaceButtonLabel(true, M.recordWorkspace(null, 3, "3")), "Back to workspace 3")
+  assert.strictEqual(M.workspaceButtonLabel(true, null), "Back to workspace 1")
+})
+
+test("the workspace button switches to the Agents Workspace or back, except during a Takeover", () => {
+  assert.deepStrictEqual(M.workspaceDispatches([session({})], false, null), ["hl.dsp.focus({ workspace = \"name:keek\" })"])
+  assert.deepStrictEqual(M.workspaceDispatches([session({ state: "needs_you" })], false, null), ["hl.dsp.focus({ workspace = \"name:keek\" })"])
+  assert.deepStrictEqual(M.workspaceDispatches([session({})], true, M.recordWorkspace(null, 3, "3")), ["hl.dsp.focus({ workspace = \"3\" })"])
+  assert.deepStrictEqual(M.workspaceDispatches([session({ state: "needs_you" })], true, M.recordWorkspace(null, 3, "3")), ["hl.dsp.focus({ workspace = \"3\" })"])
+  assert.deepStrictEqual(M.workspaceDispatches([session({})], true, null), ["hl.dsp.focus({ workspace = \"1\" })"])
+  assert.deepStrictEqual(M.workspaceDispatches([session({ state: "takeover" })], false, null), [])
+  assert.deepStrictEqual(M.workspaceDispatches([session({ state: "takeover_paused" })], true, null), [])
+  assert.deepStrictEqual(M.workspaceDispatches([], false, null), [])
 })
 
 // Closing a session
