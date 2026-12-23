@@ -46,9 +46,18 @@ BarWidget {
 
   function run(dispatches) {
     if (dispatches.length === 0) return
-    var command = dispatches.map(function(lua) { return "hyprctl dispatch " + Util.shellQuote(lua) }).join(" && ")
-    if (root.bar && typeof root.bar.run === "function") root.bar.run(command)
-    else Quickshell.execDetached(["bash", "-c", command])
+    if (root.bar && typeof root.bar.run === "function") {
+      var command = dispatches.map(function(lua) { return "hyprctl dispatch " + Util.shellQuote(lua) }).join(" && ")
+      root.bar.run(command)
+      return
+    }
+    // Avoid bash -c when bar.run is absent, and avoid hyprctl --batch because
+    // it splits on ';' even inside Lua strings.
+    if (dispatches.length === 1) {
+      Quickshell.execDetached(["hyprctl", "dispatch", dispatches[0]])
+      return
+    }
+    Quickshell.execDetached(["hyprctl", "eval", dispatches.map(function(lua) { return "hl.dispatch(" + lua + ")" }).join("; ")])
   }
 
   function togglePopup() {
