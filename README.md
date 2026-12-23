@@ -48,7 +48,11 @@ The widget runs `keek history --json --limit 10` the first time History shows af
 
 ## Install
 
-You need Omarchy 4 with the Quickshell bar, and keek, whose daemon publishes the state this widget reads. The session keys need keek 0.3.0 or later. The close button, on session and waiting cards, needs a keek with the `keek session` command, on the shell's `PATH`.
+You need Omarchy 4 with the Quickshell bar, and [keek 0.3.0](https://github.com/radimsem/keek/releases/tag/v0.3.0) or later on the shell's `PATH`, whose daemon publishes the state this widget reads.
+
+Follow the [keek install guide](https://github.com/radimsem/keek#install) to install keek and its dependencies: Omarchy system packages, Cua Driver 0.38.0 extracted directly from its SHA-256-verified [`trycua/cua` GitHub release archive](https://github.com/trycua/cua/releases/tag/cua-driver-rs-v0.38.0) with no remote installer script, and keek built from its signed release tag. Neither keek's install nor this widget edits shell rc files, coding agent configuration or Hyprland bindings automatically; registering the MCP server, installing the `keek-setup` skill and adding Hyprland shortcuts are all explicit, opt-in steps you run yourself.
+
+Then add and enable the bar widget:
 
 ```sh
 omarchy plugin add https://github.com/radimsem/omarchy-keek --enable
