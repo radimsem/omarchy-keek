@@ -183,4 +183,39 @@ test("a keek that can't be run says where to look", () => {
   assert.strictEqual(M.HISTORY_NOT_RUN, "Couldn't list sessions: keek could not be run. Check that keek is on the shell's PATH.")
 })
 
+test("unsafe video and folder paths are rejected", () => {
+  const bad = [
+    "relative/video.mp4",
+    "./video.mp4",
+    "-e",
+    "--help",
+    "http://example.com/video.mp4",
+    "https://example.com/video.mp4",
+    "file:///home/u/video.mp4",
+    "/v/bad\nline.mp4",
+    "/v/bad\rline.mp4",
+    "/v/bad\u0000byte.mp4",
+    "/v/bad\u001besc.mp4",
+    "/v/bad\u007fdel.mp4"
+  ]
+  for (const p of bad) {
+    const e = parsed([full("2026-12-07", "pass", 1000, { folder: p, evidence: evidence(p, p) })])[0]
+    assert.strictEqual(e.video, null, "video should reject " + JSON.stringify(p))
+    assert.strictEqual(e.folder, "", "folder should reject " + JSON.stringify(p))
+  }
+})
+
+test("an unsafe verification video falls back to a safe raw recording", () => {
+  const e = parsed([full("2026-12-07", "pass", 1000, { evidence: evidence("https://example.com/v.mp4", "/v/raw.mp4") })])[0]
+  assert.strictEqual(e.video, "/v/raw.mp4")
+})
+
+test("safe absolute paths with spaces or unicode are kept", () => {
+  const video = "/home/u/Videos/keek/my app/záznam.mp4"
+  const folder = "/home/u/Videos/keek/my app/2026-12-07"
+  const e = parsed([full("2026-12-07", "pass", 1000, { folder: folder, evidence: evidence(video, null) })])[0]
+  assert.strictEqual(e.video, video)
+  assert.strictEqual(e.folder, folder)
+})
+
 if (failed) { console.log(failed + " failed"); process.exit(1) }
