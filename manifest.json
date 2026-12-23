@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "id": "radimsem.keek",
   "name": "keek",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "author": "Radim Semerak",
-  "description": "Shows keek's Agent Sessions in the bar and switches to the keek workspace and back",
+  "description": "Shows keek's Agent Sessions in the bar; left-click opens the session list and History, right-click switches to the keek workspace and back",
   "kinds": [
     "bar-widget"
   ],
@@ -13,7 +13,7 @@
   },
   "barWidget": {
     "displayName": "keek",
-    "description": "Agent Sessions, with a click to the keek workspace and back",
+    "description": "Agent Sessions; left-click for the session list and History, right-click for the keek workspace and back",
     "category": "Compositor",
     "allowMultiple": false,
     "defaultSection": "left"
