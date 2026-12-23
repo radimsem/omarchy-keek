@@ -38,7 +38,25 @@ if [[ -e $bar ]]; then
 fi
 
 fixture=$(dirname "$(readlink -f "$0")")/demo/bar.json
-focus() { hyprctl eval "hl.dispatch(hl.dsp.focus({ workspace = \"$1\" }))" >/dev/null; }
+lua_quote() {
+  jq -rn --arg s "$1" '
+    "\"" + ($s | explode | map(
+      if . == 92 then "\\\\"
+      elif . == 34 then "\\\""
+      elif . == 10 then "\\n"
+      elif . == 13 then "\\r"
+      elif . < 32 or . == 127 then
+        "\\" + (if . < 10 then "00" elif . < 100 then "0" else "" end) + tostring
+      else [.] | implode
+      end
+    ) | add // "") + "\""
+  '
+}
+focus() {
+  local ws
+  ws=$(lua_quote "$1")
+  hyprctl eval "hl.dispatch(hl.dsp.focus({ workspace = $ws }))" >/dev/null
+}
 
 payload=""
 tmp=""
@@ -78,10 +96,10 @@ tmp=""
 focus "name:keek"
 
 if [[ -n $delay ]]; then
-  echo "Hover the keek button. Capturing in $delay s."
+  echo "Click the keek button. Capturing in $delay s."
   sleep "$delay"
 else
-  read -rp "Hover the keek button, then press Enter. "
+  read -rp "Click the keek button, then press Enter. "
 fi
 
 grim -s "$scale" -g "$region" "$out"
