@@ -3,7 +3,7 @@
 See your [keek](https://github.com/radimsem/keek) Agent Sessions from the Omarchy bar, and open the session list in one click or right-click to jump to the workspace.
 
 <p align="center">
-  <img src="docs/images/hero.png" width="584" alt="The Omarchy bar with the keek button in orange, reading Needs you, and below it the session list: three sessions with their Project, branch, elapsed time, state, Checks and the Super Ctrl Alt keys. The billing session, outlined in orange, needs you.">
+  <img src="docs/images/hero.png" width="584" alt="The Omarchy bar with the keek button in orange, reading Needs you, and below it the session list on its Open tab, beside History and the Super Shift K keys. Three sessions each show their Project, branch, elapsed time, state, Checks and a close button. The admin session, outlined in orange, needs you. Below them is a Go to workspace button.">
 </p>
 
 ## What the button shows
