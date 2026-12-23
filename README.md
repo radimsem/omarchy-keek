@@ -1,6 +1,6 @@
 # keek for the Omarchy bar
 
-See your [keek](https://github.com/radimsem/keek) Agent Sessions from the Omarchy bar, and get to the one that needs you in one click.
+See your [keek](https://github.com/radimsem/keek) Agent Sessions from the Omarchy bar, and open the session list in one click or right-click to jump to the workspace.
 
 <p align="center">
   <img src="docs/images/hero.png" width="584" alt="The Omarchy bar with the keek button in orange, reading Needs you, and below it the session list: three sessions with their Project, branch, elapsed time, state, Checks and the Super Ctrl Alt keys. The billing session, outlined in orange, needs you.">
@@ -12,18 +12,18 @@ The button shows whenever keek is installed. The widget looks for `keek` on the 
 
 | Button | What it means |
 | --- | --- |
-| <img src="docs/images/bar-none.png" width="420" alt="The keek button after workspace 6: a dimmed outlined cursor and no dots."> | **No sessions.** A dimmed cursor with no dots. Hovering it does nothing. Click to open the list on History. |
-| <img src="docs/images/bar-sessions.png" width="420" alt="The keek button after workspace 6: an outlined cursor and three coloured dots."> | **Sessions open.** One dot per session, in its cursor colour. A session that ended shows as a ring until you dismiss its card. Click to show the keek workspace. |
-| <img src="docs/images/bar-on-keek.png" width="420" alt="The keek button highlighted like an active workspace, with a filled cursor."> | **On keek.** Highlighted like the active workspace. Click again to go back to where you came from. |
-| <img src="docs/images/bar-needs-you.png" width="420" alt="The keek button in orange, reading Needs you, with a white ring on the second dot."> | **A session needs you.** Orange while a Help Request waits. A white ring marks the waiting session. Click to show it. |
+| <img src="docs/images/bar-none.png" width="420" alt="The keek button after workspace 6: a dimmed outlined cursor and no dots."> | **No sessions.** A dimmed cursor with no dots. Click to open the list on History. Right-click does nothing. |
+| <img src="docs/images/bar-sessions.png" width="420" alt="The keek button after workspace 6: an outlined cursor and three coloured dots."> | **Sessions open.** One dot per session, in its cursor colour. A session that ended shows as a ring until you dismiss its card. Click to open the list on Open. Right-click to show the keek workspace. |
+| <img src="docs/images/bar-on-keek.png" width="420" alt="The keek button highlighted like an active workspace, with a filled cursor."> | **On keek.** Highlighted like the active workspace. Right-click to go back to where you came from. |
+| <img src="docs/images/bar-needs-you.png" width="420" alt="The keek button in orange, reading Needs you, with a white ring on the second dot."> | **A session needs you.** Orange while a Help Request waits. A white ring marks the waiting session. Click to open the list, or right-click to show that session. |
 
 The images are drawn from the widget's design, on Omarchy's Cumulus theme. The widget takes its colours from your theme.
 
 ## The session list
 
-The list has two tabs: "Open · n", with n the sessions on the keek workspace, and "History". With a session open, hover the button: the list opens on Open. With none, click the button: the list opens on History, and Open reads "No sessions open."
+The list has two tabs: "Open · n", with n the sessions on the keek workspace, and "History". Click the bar button to toggle the list: with a session open it opens on Open, and with none it opens on History, where Open reads "No sessions open." The list stays open until you click outside it, click the bar button again, open another bar widget or switch workspace.
 
-Open lists each session: Project, branch, elapsed time, state, Checks and its Super+Ctrl+Alt key. Click a row to show that session on keek.
+Open lists each session: Project, branch, elapsed time, state, Checks and its Super+Ctrl+Alt key. Click a row to show that session on keek. Below the cards, a button reads "Go to workspace" (or "Back to workspace <n>" while on keek) to switch workspace and close the list.
 
 Each card has a close button at its top right:
 
@@ -34,7 +34,7 @@ The widget runs `keek session stop` or `keek session dismiss` with the card's nu
 
 While four sessions are running, a fifth `open_session` waits for a place. The list shows it under "Waiting for a place", below the sessions and with a dashed outline: its Project, its branch and how long it has waited. Waiting opens don't count in "Open · n". Its X, "Cancel <project>", cancels the wait at once and asks nothing. The widget runs `keek session cancel-wait <id>`, and the coding agent is told the developer cancelled it. When keek refuses, the card shows keek's reason until the list closes.
 
-While you are in control of a session (a Takeover, running or paused), the button and the Open tab do nothing until you press Done, and the list's rows dim. The close buttons still work, and so does cancelling a wait. The History tab works as usual.
+While you are in control of a session (a Takeover, running or paused), left-click still opens the list and the History tab works as usual, while right-click and the workspace button do nothing until you press Done, and the Open tab's rows dim. The close buttons still work, and so does cancelling a wait.
 
 ## History
 
@@ -108,7 +108,7 @@ To re-shoot the hero, close every keek session, back up `~/.config/omarchy/plugi
 docs/images/capture.sh -d 5 docs/images/hero.png
 ```
 
-The script puts the sessions from `docs/images/demo/bar.json` in the bar state, shows the `keek` workspace, waits for you to hover the button, captures the region and restores your workspace. It refuses to run while `$XDG_RUNTIME_DIR/keek/bar.json` exists. Leave off `-d` to wait for Enter instead. The default region fits the bar as it is today; pass `-g` when the bar or monitor differs, and restore the backup afterwards.
+The script puts the sessions from `docs/images/demo/bar.json` in the bar state, shows the `keek` workspace, waits for you to click the button, captures the region and restores your workspace. It refuses to run while `$XDG_RUNTIME_DIR/keek/bar.json` exists. Leave off `-d` to wait for Enter instead. The default region fits the bar as it is today; pass `-g` when the bar or monitor differs, and restore the backup afterwards.
 
 ## License
 

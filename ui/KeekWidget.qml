@@ -51,14 +51,22 @@ BarWidget {
     else Quickshell.execDetached(["bash", "-c", command])
   }
 
-  // With no sessions there is nothing to switch to, so a click toggles the list on History.
-  function activate() {
-    if (root.empty) {
-      root.popupWanted = !root.popupWanted
-      return
-    }
+  function togglePopup() {
+    root.popupWanted = !root.popupWanted
+  }
+
+  function rightClick() {
+    var dispatches = Model.buttonDispatches(root.sessions, root.onKeek, root.previousWorkspace)
+    if (dispatches.length === 0) return
     root.popupWanted = false
-    root.run(Model.buttonDispatches(root.sessions, root.onKeek, root.previousWorkspace))
+    root.run(dispatches)
+  }
+
+  function switchWorkspace() {
+    var dispatches = Model.workspaceDispatches(root.sessions, root.onKeek, root.previousWorkspace)
+    if (dispatches.length === 0) return
+    root.popupWanted = false
+    root.run(dispatches)
   }
 
   function showSession(n) {
@@ -68,16 +76,6 @@ BarWidget {
 
   function close() { root.popupWanted = false }
 
-  function hoverChanged() {
-    if (button.tooltipHovered) {
-      hideTimer.stop()
-      if (!root.popupWanted && !root.empty) showTimer.restart()
-    } else {
-      showTimer.stop()
-      hideTimer.restart()
-    }
-  }
-
   // A focus change covers workspace switches and moves between monitors alike;
   // a workspace can also get its name after it gains focus. This reads the live
   // workspace, since the id and name properties above update one at a time.
@@ -86,7 +84,10 @@ BarWidget {
     if (focused) root.previousWorkspace = Model.recordWorkspace(root.previousWorkspace, focused.id, String(focused.name || ""))
   }
 
-  onFocusedIdChanged: recordFocused()
+  onFocusedIdChanged: {
+    recordFocused()
+    if (root.focusedId !== 0) root.popupWanted = false
+  }
   onFocusedNameChanged: recordFocused()
 
   Component.onCompleted: {
@@ -152,19 +153,6 @@ BarWidget {
     }
   }
 
-  Timer {
-    id: showTimer
-    interval: 300
-    onTriggered: if (button.tooltipHovered) root.popupWanted = true
-  }
-
-  // The pointer gets this long to cross from the button to the list.
-  Timer {
-    id: hideTimer
-    interval: 200
-    onTriggered: if (!button.tooltipHovered && !popup.containsMouse) root.popupWanted = false
-  }
-
   WidgetButton {
     id: button
     bar: root.bar
@@ -172,15 +160,16 @@ BarWidget {
     labelVisible: false
     hasVisualContent: root.keekInstalled
     dimmed: root.empty
-    pressable: !root.inert
     fixedWidth: root.vertical ? root.barSize : pill.width
     fixedHeight: root.vertical ? pill.height + Style.space(6) : root.barSize
-    onTooltipHoveredChanged: root.hoverChanged()
-    onPressed: function(mouseButton) { if (mouseButton === Qt.LeftButton) root.activate() }
+    onPressed: function(mouseButton) {
+      if (mouseButton === Qt.LeftButton) root.togglePopup()
+      else if (mouseButton === Qt.RightButton) root.rightClick()
+    }
 
     Accessible.role: Accessible.Button
     Accessible.name: Model.ariaLabel(root.buttonState, root.sessions.length)
-    Accessible.onPressAction: root.activate()
+    Accessible.onPressAction: root.togglePopup()
 
     Rectangle {
       id: pill
@@ -248,24 +237,10 @@ BarWidget {
     }
   }
 
-  // Hover coordination stays out of the bar's popout registry: a hover list
-  // must never close another widget's open panel.
-  QtObject {
-    id: popupBar
-    readonly property string position: root.bar ? root.bar.position : "top"
-    readonly property int barSize: root.barSize
-    property var activePopout: null
-    function barSizeFor(name) {
-      return root.bar && typeof root.bar.barSizeFor === "function" ? root.bar.barSizeFor(name) : root.barSize
-    }
-    function requestPopout(owner) {}
-    function releasePopout(owner) {}
-  }
-
   KeekPopup {
     id: popup
     anchorItem: button
-    bar: popupBar
+    bar: root.bar
     owner: root
     open: root.popupWanted && root.keekInstalled
     startTab: root.empty ? "history" : "open"
@@ -276,11 +251,8 @@ BarWidget {
     onKeek: root.onKeek
     previousWorkspace: root.previousWorkspace
     fontFamily: root.bar ? root.bar.fontFamily : Style.font.family
-    onContainsMouseChanged: {
-      if (containsMouse) hideTimer.stop()
-      else hideTimer.restart()
-    }
     onSessionClicked: function(n) { root.showSession(n) }
+    onWorkspaceRequested: root.switchWorkspace()
     onFullHistoryRequested: {
       root.popupWanted = false
       Quickshell.execDetached(["keek", "history"])
