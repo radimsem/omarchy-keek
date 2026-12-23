@@ -159,6 +159,7 @@ Rectangle {
     }
 
     KeekIconButton {
+      visible: !!row.entry.folder
       textColor: row.textColor
       name: "Open the Evidence folder of " + row.entry.project
       path: "M1.5 3.5 H5.5 L6.8 5 H12.5 V11.5 H1.5 Z"
